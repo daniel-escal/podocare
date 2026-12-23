@@ -1,0 +1,51 @@
+# Entorno completo de demostración: docker compose up --build → http://localhost:8080
+# Correos de prueba en http://localhost:8025. No es una configuración de producción.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: podocare
+      POSTGRES_PASSWORD: podocare_dev
+      POSTGRES_DB: podocare
+    ports: ['127.0.0.1:5433:5432']
+    volumes: ['db:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U podocare']
+      interval: 3s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit:v1.27
+    ports: ['127.0.0.1:8025:8025', '127.0.0.1:1025:1025']
+
+  migrate:
+    build: { context: ., dockerfile: infrastructure/api.Dockerfile }
+    command: sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts"
+    environment:
+      DATABASE_URL: postgresql://podocare:podocare_dev@db:5432/podocare
+      ALLOW_DEMO_SEED: 'true'
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: infrastructure/api.Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://podocare:podocare_dev@db:5432/podocare
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env (ver .env.example)}
+      WEB_ORIGINS: http://localhost:8080
+      WEB_URL: http://localhost:8080
+      COOKIE_SECURE: 'false'
+      TRUST_PROXY: '1'
+      EMAIL_PROVIDER: smtp
+      SMTP_URL: smtp://mail:1025
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ., dockerfile: infrastructure/web.Dockerfile }
+    ports: ['127.0.0.1:8080:8080']
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db:

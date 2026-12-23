@@ -1,0 +1,28 @@
+{
+  "name": "@podocare/api-client",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "react-native": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@podocare/contracts": "1.0.0"
+  },
+  "devDependencies": {
+    "@podocare/config": "1.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

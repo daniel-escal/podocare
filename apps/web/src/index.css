@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/figtree';
+
+/* Mismos valores que packages/contracts/src/tokens.ts, comprobado en src/lib/theme.test.ts */
+:root {
+  --background: #f7f6f2;
+  --foreground: #14282d;
+  --card: #ffffff;
+  --card-foreground: #14282d;
+  --popover: #ffffff;
+  --popover-foreground: #14282d;
+  --primary: #134b50;
+  --primary-foreground: #ffffff;
+  --secondary: #efeee8;
+  --secondary-foreground: #14282d;
+  --muted: #efeee8;
+  --muted-foreground: #55666a;
+  --accent: #e3ece4;
+  --accent-foreground: #2c5140;
+  --sage: #7fa08a;
+  --destructive: #a8322d;
+  --destructive-soft: #f8e4e1;
+  --info: #2b5c8a;
+  --info-soft: #e2ecf5;
+  --warning: #85550b;
+  --warning-soft: #f8ebd2;
+  --border: #dedcd3;
+  --input: #8a918c;
+  --ring: #134b50;
+  --radius: 0.5rem;
+}
+@theme inline {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-sage: var(--sage);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}

@@ -1,0 +1,34 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: podocare, POSTGRES_PASSWORD: podocare_dev }
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U podocare" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build:packages && npm run db:generate -w @podocare/api
+      - run: npm run lint && npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "JWT_SECRET=$(openssl rand -base64 48)" > .env
+      - run: docker compose up --build --wait --wait-timeout 300 web
+      - run: curl --fail --silent http://localhost:8080/api/v1/services | grep -q Quiropodia
+      - if: failure()
+        run: docker compose logs

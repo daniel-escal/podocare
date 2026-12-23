@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.expo
+.git
+.data
+.env
+.env.*
+apps/api/src/generated

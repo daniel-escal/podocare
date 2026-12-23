@@ -1,0 +1,42 @@
+{
+  "name": "podocare",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @podocare/contracts && npm run build -w @podocare/api-client",
+    "db:local": "node scripts/local-db.mjs",
+    "db:migrate": "npm run db:migrate -w @podocare/api",
+    "db:seed": "npm run db:seed -w @podocare/api --",
+    "dev:api": "npm run dev -w @podocare/api",
+    "dev:web": "npm run dev -w @podocare/web",
+    "dev:mobile": "npm run start -w @podocare/mobile",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "^1.66.1",
+    "embedded-postgres": "18.7.0-beta.19",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": ["expo/tsconfig.base", "@podocare/config/tsconfig.base.json"],
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["react-native"],
+    "lib": ["ES2023", "DOM"],
+    "types": ["jest", "node"],
+    "jsx": "react-native",
+    "noEmit": true,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "expo-env.d.ts", ".expo/types/**/*.ts"]
+}

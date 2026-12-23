@@ -1,0 +1,381 @@
+// Todas las fechas con hora son timestamptz (UTC). Los horarios semanales se guardan en
+// minutos locales de la clínica. Las restricciones que Prisma no sabe expresar (EXCLUDE,
+// CHECK e índices parciales) están en migrations/0001_init y se explican en docs/MOTOR-DE-CITAS.md.
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PATIENT
+  PODIATRIST
+  RECEPTIONIST
+  ADMIN
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ExceptionKind {
+  BLOCK
+  VACATION
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD_TERMINAL
+  BANK_TRANSFER
+  BIZUM
+  ONLINE
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+
+enum NotificationType {
+  APPOINTMENT_CONFIRMED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_RESCHEDULED
+  APPOINTMENT_REMINDER
+  ANNOUNCEMENT
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+model Clinic {
+  id                      String   @id @default(uuid(7)) @db.Uuid
+  slug                    String   @unique
+  name                    String
+  timezone                String   @default("Europe/Madrid")
+  address                 String
+  city                    String
+  postalCode              String
+  phone                   String
+  email                   String
+  slotIntervalMinutes     Int      @default(15)
+  minNoticeMinutes        Int      @default(120)
+  maxAdvanceDays          Int      @default(60)
+  cancellationNoticeHours Int      @default(24)
+  rescheduleNoticeHours   Int      @default(24)
+  maxActiveAppointments   Int      @default(3)
+  reminderHoursBefore     Int      @default(24)
+  emailEnabled            Boolean  @default(true)
+  pushEnabled             Boolean  @default(true)
+  remindersEnabled        Boolean  @default(true)
+  createdAt               DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @db.Timestamptz(3)
+
+  openingHours  ClinicOpeningHours[]
+  closures      ClinicClosure[]
+  users         User[]
+  patients      Patient[]
+  professionals Professional[]
+  services      Service[]
+  appointments  Appointment[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model ClinicOpeningHours {
+  id          String @id @default(uuid(7)) @db.Uuid
+  clinicId    String @db.Uuid
+  weekday     Int    @db.SmallInt
+  startMinute Int    @db.SmallInt
+  endMinute   Int    @db.SmallInt
+  clinic      Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, weekday, startMinute])
+}
+
+model ClinicClosure {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  clinicId  String   @db.Uuid
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId, endDate])
+}
+
+model User {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  clinicId             String    @db.Uuid
+  email                String    @unique
+  passwordHash         String
+  role                 Role
+  firstName            String
+  lastName             String
+  isActive             Boolean   @default(true)
+  tokenVersion         Int       @default(0)
+  termsAcceptedAt      DateTime? @db.Timestamptz(3)
+  lastLoginAt          DateTime? @db.Timestamptz(3)
+  emailEnabled         Boolean   @default(true)
+  pushEnabled          Boolean   @default(true)
+  remindersEnabled     Boolean   @default(true)
+  announcementsEnabled Boolean   @default(true)
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
+
+  clinic         Clinic          @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient        Patient?
+  professional   Professional?
+  refreshTokens  RefreshToken[]
+  passwordResets PasswordReset[]
+  pushTokens     PushToken[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+
+  @@index([clinicId, role])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PushToken {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Patient {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  clinicId     String    @db.Uuid
+  userId       String?   @unique @db.Uuid
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String
+  adminNotes   String?
+  anonymizedAt DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+
+  @@index([clinicId, lastName, firstName])
+  @@index([clinicId, createdAt])
+}
+
+model Professional {
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  clinicId              String   @db.Uuid
+  userId                String?  @unique @db.Uuid
+  firstName             String
+  lastName              String
+  title                 String
+  licenseNumber         String?
+  bio                   String?
+  color                 String   @default("#134B50")
+  canManageAvailability Boolean  @default(true)
+  isActive              Boolean  @default(true)
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @db.Timestamptz(3)
+
+  clinic       Clinic                  @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  user         User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  services     ProfessionalService[]
+  workingHours WorkingHours[]
+  exceptions   AvailabilityException[]
+  appointments Appointment[]
+
+  @@index([clinicId, isActive])
+}
+
+model Service {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  clinicId        String   @db.Uuid
+  name            String
+  description     String
+  durationMinutes Int
+  bufferMinutes   Int      @default(0)
+  priceCents      Int
+  preparation     String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  clinic        Clinic                @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  professionals ProfessionalService[]
+  appointments  Appointment[]
+
+  @@unique([clinicId, name])
+}
+
+model ProfessionalService {
+  professionalId String       @db.Uuid
+  serviceId      String       @db.Uuid
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  service        Service      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([professionalId, serviceId])
+  @@index([serviceId])
+}
+
+model WorkingHours {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  professionalId String       @db.Uuid
+  weekday        Int          @db.SmallInt
+  startMinute    Int          @db.SmallInt
+  endMinute      Int          @db.SmallInt
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@unique([professionalId, weekday, startMinute])
+}
+
+model AvailabilityException {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  professionalId String        @db.Uuid
+  startsAt       DateTime      @db.Timestamptz(3)
+  endsAt         DateTime      @db.Timestamptz(3)
+  kind           ExceptionKind @default(BLOCK)
+  reason         String?
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  professional   Professional  @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([professionalId, endsAt])
+}
+
+model Appointment {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  clinicId        String            @db.Uuid
+  patientId       String            @db.Uuid
+  professionalId  String            @db.Uuid
+  serviceId       String            @db.Uuid
+  startsAt        DateTime          @db.Timestamptz(3)
+  endsAt          DateTime          @db.Timestamptz(3)
+  /// Fin de la ocupación de la agenda: endsAt más el margen del servicio.
+  blockedUntil    DateTime          @db.Timestamptz(3)
+  status          AppointmentStatus @default(CONFIRMED)
+  /// Precio y duración en el momento de reservar: no cambian si se edita el servicio.
+  priceCents      Int
+  durationMinutes Int
+  cancelReason    String?
+  cancelledAt     DateTime?         @db.Timestamptz(3)
+  createdByUserId String?           @db.Uuid
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
+
+  clinic        Clinic         @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  professional  Professional   @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  service       Service        @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  payment       Payment?
+  notifications Notification[]
+
+  @@index([clinicId, startsAt])
+  @@index([professionalId, startsAt])
+  @@index([patientId, startsAt])
+}
+
+model Payment {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  appointmentId    String         @unique @db.Uuid
+  amountCents      Int
+  currency         String         @default("EUR") @db.Char(3)
+  status           PaymentStatus  @default(PENDING)
+  method           PaymentMethod?
+  paidAt           DateTime?      @db.Timestamptz(3)
+  recordedByUserId String?        @db.Uuid
+  /// Reservados para la pasarela (p. ej. Stripe PaymentIntent). Nunca datos de tarjeta.
+  provider         String?
+  providerRef      String?        @unique
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
+  appointment      Appointment    @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+}
+
+/// Bandeja de salida: se escribe en la misma transacción que la cita y la entrega un proceso aparte.
+model Notification {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  clinicId      String              @db.Uuid
+  userId        String?             @db.Uuid
+  appointmentId String?             @db.Uuid
+  channel       NotificationChannel
+  type          NotificationType
+  recipient     String?
+  title         String
+  body          String
+  status        DeliveryStatus      @default(PENDING)
+  scheduledFor  DateTime            @default(now()) @db.Timestamptz(3)
+  attempts      Int                 @default(0)
+  lastError     String?
+  sentAt        DateTime?           @db.Timestamptz(3)
+  readAt        DateTime?           @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  user        User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+  @@index([userId, channel, createdAt])
+  @@index([appointmentId])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  clinicId    String   @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String
+  entity      String
+  entityId    String?
+  meta        Json?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  clinic      Clinic   @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, createdAt])
+}

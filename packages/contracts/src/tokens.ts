@@ -1,0 +1,26 @@
+/** Tokens visuales compartidos por web (variables CSS) y móvil (StyleSheet). */
+export const tokens = {
+  color: {
+    background: '#F7F6F2',
+    surface: '#FFFFFF',
+    surfaceMuted: '#EFEEE8',
+    border: '#DEDCD3',
+    borderStrong: '#8A918C',
+    text: '#14282D',
+    textMuted: '#55666A',
+    primary: '#134B50',
+    primaryPressed: '#0D3A3E',
+    onPrimary: '#FFFFFF',
+    accent: '#7FA08A',
+    accentSoft: '#E3ECE4',
+    onAccentSoft: '#2C5140',
+    info: '#2B5C8A',
+    infoSoft: '#E2ECF5',
+    warning: '#85550B',
+    warningSoft: '#F8EBD2',
+    danger: '#A8322D',
+    dangerSoft: '#F8E4E1',
+  },
+  radius: { sm: 4, md: 8, lg: 12 },
+  space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 },
+} as const;
