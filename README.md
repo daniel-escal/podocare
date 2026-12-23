@@ -1,5 +1,7 @@
 # PodoCare
 
+[![CI](https://github.com/daniel-escal/podocare/actions/workflows/ci.yml/badge.svg)](https://github.com/daniel-escal/podocare/actions/workflows/ci.yml)
+
 Reserva de citas y gestión para una clínica de podología: **web para pacientes**, **panel para la clínica** y **app móvil nativa**, sobre una misma API.
 
 El problema de fondo es sencillo de contar y difícil de hacer bien: que dos personas no puedan quedarse con la misma hora. PodoCare lo resuelve en la base de datos, no solo en la pantalla.
@@ -133,7 +135,7 @@ npm run test:e2e     # necesita API, web (5180), móvil web (8081) y Chrome
 ## Estado y límites
 
 - Los paquetes de la app para Android e iOS se generan sin errores, pero **la app no se ha probado aún en un teléfono ni en un emulador**. Falta comprobar ahí el almacén seguro, los avisos push y el teclado.
-- Los **contenedores de Docker y la integración continua no se han ejecutado todavía**: sus pasos de instalación y compilación se comprobaron fuera de Docker.
+- La integración continua levanta los contenedores de Docker y comprueba que la web llega a la API. Las pruebas de navegador se ejecutan solo en local.
 - El pago es en la clínica: se anotan cobros y devoluciones, sin mover dinero. Stripe no está integrado.
 - Los avisos por correo y push están en modo simulado por defecto.
 - No hay segundo factor ni verificación de correo. El resto está en [SEGURIDAD.md](docs/SEGURIDAD.md).
