@@ -35,4 +35,5 @@ COPY --from=build /repo/apps/web/dist apps/web/dist
 USER node
 WORKDIR /repo/apps/api
 EXPOSE 4000
-CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main.js"]
+# Sin JWT_SECRET, cada arranque genera uno: la web renueva la sesión sola con su cookie.
+CMD ["sh", "-c", "export JWT_SECRET=${JWT_SECRET:-$(node -p 'crypto.randomBytes(48).toString(\"base64url\")')} && npx prisma migrate deploy && exec node dist/main.js"]

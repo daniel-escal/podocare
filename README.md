@@ -141,12 +141,11 @@ En Railway, crea un servicio desde este repositorio junto a un PostgreSQL y defi
 | Variable | Valor |
 |---|---|
 | `DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/podocare` |
-| `JWT_SECRET` | `openssl rand -base64 48` |
 | `WEB_ORIGINS` y `WEB_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
 | `TRUST_PROXY` | `1` |
 | `CLIENT_IP_HEADER` | `x-real-ip` |
 
-El puerto es el 4000 y la comprobación de estado, `/api/v1/health`. La base `podocare` se crea sola en el primer arranque, así puede compartir servidor con otro proyecto.
+`JWT_SECRET` se genera solo en cada arranque. El puerto es el 4000 y la comprobación de estado, `/api/v1/health`. La base `podocare` se crea sola en el primer arranque, así puede compartir servidor con otro proyecto.
 
 ## Estado y límites
 
