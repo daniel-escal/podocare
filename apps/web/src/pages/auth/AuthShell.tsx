@@ -22,7 +22,7 @@ export function AuthShell({
             <Brand />
           </Link>
         </div>
-        <WaveEdge className="h-7 text-sea" />
+        <WaveEdge />
       </header>
       <main className="mx-auto max-w-md px-4 py-8 md:py-14">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>

@@ -50,7 +50,7 @@ export default function PortalLayout() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col text-lg">
+    <div className="flex min-h-dvh flex-col overflow-x-clip text-lg">
       <a
         href="#contenido"
         className="sr-only rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
@@ -107,7 +107,7 @@ export default function PortalLayout() {
         <nav aria-label="Principal" className="flex gap-6 px-4 md:hidden">
           {links}
         </nav>
-        {!isHome && <WaveEdge className="h-7 text-sea" />}
+        {!isHome && <WaveEdge />}
       </header>
       <main
         id="contenido"
@@ -117,8 +117,7 @@ export default function PortalLayout() {
         <Outlet />
       </main>
       <footer className="mt-10 bg-primary text-primary-foreground">
-        <WaveEdge className="h-9 text-background" />
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-6 pb-10 sm:flex-row sm:justify-between">
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 sm:flex-row sm:justify-between">
           {clinic && (
             <address className="not-italic">
               <p className="font-semibold">{clinic.name}</p>

@@ -16,7 +16,6 @@ import { api } from '@/lib/api';
 import { errorMessage, useSession } from '@/lib/session';
 import { cn } from '@/lib/utils';
 import { longDate } from '../dates';
-import { Footprint } from '../Beach';
 import { RegisterForm } from '../RegisterForm';
 import { DatePicker, TimePicker } from '../SlotPickers';
 import { Notice, SubmitButton, tall, textLink } from '../ui';
@@ -135,14 +134,19 @@ export function BookingFlow({
           Volver
         </Button>
       )}
-      <div className="mb-2 flex items-center gap-1.5">
-        {[1, 2, 3].map((n) => (
-          <Footprint
-            key={n}
-            className={cn('h-10', n <= STEP[view] ? 'text-action' : 'text-input/40')}
-          />
-        ))}
-        <p className="ml-2 text-muted-foreground">Paso {STEP[view]} de 3</p>
+      <div className="mb-4">
+        <p className="mb-2 font-semibold text-muted-foreground">Paso {STEP[view]} de 3</p>
+        <div aria-hidden className="flex gap-2">
+          {[1, 2, 3].map((n) => (
+            <span
+              key={n}
+              className={cn(
+                'h-2 flex-1 rounded-full',
+                n <= STEP[view] ? 'bg-primary' : 'bg-border',
+              )}
+            />
+          ))}
+        </div>
       </div>
       <h1
         ref={heading}

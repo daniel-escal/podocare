@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { Footprint } from '../Beach';
+import { Footprints } from '../Beach';
 import { buildIcs, downloadFile } from '../ics';
 import { ErrorState, ListSkeleton, tall } from '../ui';
 import { BigTime } from './BigTime';
@@ -29,8 +29,8 @@ export function Confirmation({ id, clinic }: { id: string; clinic: PublicClinic 
   const a = appointment.data;
   return (
     <div className="mx-auto max-w-xl">
-      <div className="rounded-3xl bg-primary px-7 py-8 text-primary-foreground">
-        <Footprint className="mb-5 h-20" />
+      <div className="overflow-hidden rounded-3xl bg-primary px-7 pb-8 text-primary-foreground">
+        <Footprints className="-mx-7 mb-7 h-36 w-[calc(100%+3.5rem)] max-w-none md:h-44" />
         <h1
           ref={heading}
           tabIndex={-1}

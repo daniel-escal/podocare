@@ -3,7 +3,7 @@
 **Público.** Pacientes de cualquier edad, muchos mayores, y personal de recepción con prisa. Priman la claridad y la rapidez.
 
 ## La idea: un paseo por la orilla
-Arena, mar y huellas. Las huellas dicen por qué paso de la reserva vas, así que ayudan además de decorar. Los originales están en `docs/marca`.
+Arena, mar y huellas, siempre con aspecto de foto real: nada de dibujos planos. Las imágenes son una escena propia generada con `docs/marca/playa.mjs`, sin fotos de terceros. Los encuadres están en `docs/marca/encuadres.json`.
 
 ## Reglas
 - **Colores.** Arena para lo que se elige y para la portada; azul mar para enlaces, selección, la cita confirmada y todo el panel; rojo para el botón principal del paciente, **uno por pantalla**. Los errores y lo que borra van en granate, nunca en ese rojo. Los valores viven en `packages/contracts/src/tokens.ts`.
@@ -11,8 +11,10 @@ Arena, mar y huellas. Las huellas dicen por qué paso de la reserva vas, así qu
 - **Letra:** Lexend, diseñada para leer con facilidad. Títulos en negrita y texto normal; sin más familias.
 - **Formas:** esquinas de 24 px en tarjetas y 16 px en botones del paciente. El panel usa 6 y 8 px.
 - Las tarjetas de arena no llevan borde ni sombra. Nunca una tarjeta dentro de otra.
-- La ola aparece solo en el borde superior de las páginas y en el pie. El panel y las pantallas del profesional no llevan dibujos: ahí se trabaja con muchos datos.
-- Los dibujos son decorativos y se ocultan a los lectores de pantalla.
+- La foto de la orilla aparece en la portada y la bienvenida, en una franja en lo alto de las páginas y en la cita confirmada. El panel y las pantallas del profesional no llevan fotos: ahí se trabaja con muchos datos.
+- El texto solo va sobre arena seca, nunca sobre huellas, espuma o agua. Contraste mínimo de 4,5:1 medido sobre la foto.
+- El paso de la reserva se dice con texto («Paso 2 de 3») y una barra de tres tramos.
+- Las fotos son decorativas y se ocultan a los lectores de pantalla.
 - Animación solo para explicar un cambio de estado, por debajo de 200 ms, y respetando `prefers-reduced-motion`.
 
 ## Textos

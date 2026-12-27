@@ -13,7 +13,7 @@
       "package": "com.podocare.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FFD877"
+        "backgroundColor": "#D8C49C"
       }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png" },

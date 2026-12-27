@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 import { Button } from '@/components/Button';
-import { Footprint } from '@/components/Footprint';
 import { Text } from '@/components/Text';
 import { color, space } from '@/components/theme';
 
@@ -21,20 +20,19 @@ export function Progress({
           <Button label="Volver" icon="chevron-back" variant="link" onPress={onBack} />
         </View>
       )}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+      <Text variant="small" tone="muted">{`Paso ${step} de 3`}</Text>
+      <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.sm }}>
         {[1, 2, 3].map((n) => (
-          <Footprint
+          <View
             key={n}
-            size={38}
-            tint={n <= step ? color.action : color.borderStrong}
-            opacity={n <= step ? 1 : 0.35}
+            style={{
+              flex: 1,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: n <= step ? color.primary : color.border,
+            }}
           />
         ))}
-        <Text
-          variant="small"
-          tone="muted"
-          style={{ marginLeft: space.xs }}
-        >{`Paso ${step} de 3`}</Text>
       </View>
       <Text variant="title">{title}</Text>
     </View>

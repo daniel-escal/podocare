@@ -6,7 +6,7 @@ import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { color, space } from '@/components/theme';
 import { setHandoff } from '@/features/booking/handoff';
-import shore from '../../../assets/shore.png';
+import orilla from '../../../assets/orilla.jpg';
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
@@ -14,7 +14,7 @@ export default function Welcome() {
   useFocusEffect(useCallback(() => setHandoff(null), []));
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom + space.xl }]}>
-      <Image source={shore} style={styles.shore} resizeMode="cover" alt="" />
+      <Image source={orilla} style={styles.photo} resizeMode="cover" alt="" />
       <View style={styles.main}>
         <Text variant="title" style={styles.title}>
           Cuida tus pies
@@ -34,8 +34,8 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.sandStrong },
-  shore: { flex: 1, minHeight: 0, width: '100%' },
+  root: { flex: 1, justifyContent: 'flex-end', backgroundColor: color.sand },
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   main: {
     paddingHorizontal: space.xl,
     paddingTop: space.lg,

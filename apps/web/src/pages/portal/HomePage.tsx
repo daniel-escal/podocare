@@ -9,7 +9,7 @@ import {
 import { ArrowRight, Phone } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { Beach, Shore } from '@/features/portal/Beach';
+import { Beach } from '@/features/portal/Beach';
 import { longDate } from '@/features/portal/dates';
 import { useProfessionals, useServices } from '@/features/portal/queries';
 import { action, ErrorState, ListSkeleton, tall, textLink, useTitle } from '@/features/portal/ui';
@@ -88,9 +88,9 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="relative mx-[calc(50%-50vw)] -mt-8 overflow-hidden bg-sand-strong px-[calc(50vw-50%)]">
-        <Beach className="absolute inset-y-0 right-0 left-1/2 hidden md:block" />
-        <div className="relative pt-10 pb-44 md:max-w-md md:py-24">
+      <div className="relative mx-[calc(50%-50vw)] -mt-8 overflow-hidden bg-sand px-[calc(50vw-50%)]">
+        <Beach className="absolute inset-0" />
+        <div className="relative pt-10 pb-80 md:pb-96 lg:max-w-md lg:py-28">
           <h1 className="text-5xl leading-[1.02] font-bold tracking-tight text-balance md:text-6xl">
             Cuida tus pies en {c.city}
           </h1>
@@ -106,7 +106,6 @@ export default function HomePage() {
             </a>
           </div>
         </div>
-        <Shore className="absolute inset-x-0 bottom-0 h-36 md:hidden" />
       </div>
 
       <section aria-labelledby="services" className="pt-12 md:pt-16">

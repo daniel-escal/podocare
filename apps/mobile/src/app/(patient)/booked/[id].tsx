@@ -1,10 +1,9 @@
 import { formatDuration, formatPrice, fullName, toLocalDate } from '@podocare/contracts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
-import { Footprint } from '@/components/Footprint';
 import { Facts, Section } from '@/components/List';
 import { Screen } from '@/components/Screen';
 import { Query } from '@/components/States';
@@ -14,6 +13,7 @@ import { BigTime } from '@/features/booking/BigTime';
 import { longDate } from '@/lib/dates';
 import { registerForPush } from '@/lib/push';
 import { useAppointment, useClinic, useTimezone } from '@/lib/queries';
+import huellas from '../../../../assets/huellas.jpg';
 
 export default function Booked() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,7 +42,9 @@ export default function Booked() {
         {(a) => (
           <>
             <View style={[styles.done, { marginTop: insets.top }]}>
-              <Footprint size={72} tint={color.onPrimary} />
+              <View style={styles.photo}>
+                <Image source={huellas} style={styles.fill} resizeMode="cover" alt="" />
+              </View>
               <Text variant="title" tone="onPrimary">
                 Cita confirmada
               </Text>
@@ -82,7 +84,11 @@ const styles = StyleSheet.create({
   done: {
     gap: space.lg,
     padding: space.xl,
+    paddingTop: 0,
+    overflow: 'hidden',
     backgroundColor: color.primary,
     borderRadius: radius.lg,
   },
+  photo: { height: 130, marginHorizontal: -space.xl },
+  fill: { width: '100%', height: '100%' },
 });
