@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
+import { use, type ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from './Text';
+import { LargeText, Text } from './Text';
 import { color, radius, space, TOUCH } from './theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -25,6 +25,7 @@ export function Button({
   accessibilityHint,
 }: Props) {
   const off = disabled || busy;
+  const patient = use(LargeText);
   const fg =
     variant === 'primary' ? color.onPrimary : variant === 'danger' ? color.danger : color.primary;
   return (
@@ -38,7 +39,14 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         styles[variant],
-        pressed && (variant === 'primary' ? styles.primaryPressed : styles.pressed),
+        patient && variant === 'primary' && styles.action,
+        pressed &&
+          (variant !== 'primary'
+            ? styles.pressed
+            : patient
+              ? styles.actionPressed
+              : styles.primaryPressed),
+        patient && variant !== 'link' && styles.tall,
         off && styles.off,
       ]}
     >
@@ -69,6 +77,9 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: color.primary },
   primaryPressed: { backgroundColor: color.primaryPressed },
+  action: { backgroundColor: color.action },
+  actionPressed: { backgroundColor: color.actionPressed },
+  tall: { minHeight: 58 },
   secondary: { backgroundColor: color.surface, borderColor: color.borderStrong },
   danger: { backgroundColor: color.surface, borderColor: color.danger },
   link: { minHeight: TOUCH, paddingHorizontal: space.sm },

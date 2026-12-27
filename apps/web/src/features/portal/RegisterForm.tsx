@@ -84,7 +84,7 @@ export function RegisterForm({
               <Checkbox
                 id="acceptTerms"
                 ref={field.ref}
-                className="size-7 border-foreground bg-card"
+                className="size-8 rounded-lg border-foreground bg-card"
                 checked={field.value === true}
                 onCheckedChange={(v) => field.onChange(v === true)}
                 aria-invalid={!!errors.acceptTerms}

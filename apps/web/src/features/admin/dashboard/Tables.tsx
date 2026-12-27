@@ -36,7 +36,7 @@ export function TopServices({ services }: { services: StatsOverview['byService']
             </div>
             <div className="mt-1 h-1.5 bg-secondary" aria-hidden>
               <div
-                className="h-full bg-sage"
+                className="h-full bg-sea"
                 style={{ width: `${(s.appointments / max) * 100}%` }}
               />
             </div>

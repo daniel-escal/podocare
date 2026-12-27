@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.sm,
   },
-  enabled: { backgroundColor: color.accentSoft },
+  enabled: { backgroundColor: color.sandStrong },
   selected: { backgroundColor: color.primary },
   off: { opacity: 0.4 },
 });

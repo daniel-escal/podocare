@@ -12,6 +12,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@expo-google-fonts/lexend": "^0.4.1",
     "@expo/vector-icons": "*",
     "@hookform/resolvers": "7.0.26",
     "@podocare/api-client": "1.0.0",

@@ -1,7 +1,7 @@
 import { APPOINTMENT_STATUS_LABEL, type AppointmentStatus } from '@podocare/contracts';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
-import { color, radius, space } from './theme';
+import { color, font, radius, space } from './theme';
 
 const look: Record<AppointmentStatus, { bg: string; fg: string }> = {
   CONFIRMED: { bg: color.infoSoft, fg: color.info },
@@ -27,5 +27,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: 2,
   },
-  text: { fontWeight: '600' },
+  text: { fontFamily: font.semibold },
 });

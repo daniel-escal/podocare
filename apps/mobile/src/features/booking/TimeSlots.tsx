@@ -61,10 +61,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surface,
+    backgroundColor: color.sand,
   },
-  pressed: { backgroundColor: color.surfaceMuted },
-  selected: { backgroundColor: color.primary, borderColor: color.primary },
+  pressed: { backgroundColor: color.sandStrong },
+  selected: { backgroundColor: color.primary },
 });

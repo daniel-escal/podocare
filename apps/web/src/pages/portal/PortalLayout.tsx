@@ -1,5 +1,5 @@
 import { LogOut, UserRound } from 'lucide-react';
-import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { Brand } from '@/components/Brand';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { WaveEdge } from '@/features/portal/Beach';
 import { NotificationsMenu } from '@/features/portal/NotificationsMenu';
 import { tall } from '@/features/portal/ui';
 import { useClinic, useSession } from '@/lib/session';
@@ -17,9 +18,9 @@ import { cn } from '@/lib/utils';
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'inline-flex min-h-11 items-center border-b-2 px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+    'inline-flex min-h-11 items-center border-b-3 px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
     isActive
-      ? 'border-primary font-semibold'
+      ? 'border-action font-semibold'
       : 'border-transparent text-muted-foreground hover:text-foreground',
   );
 
@@ -27,6 +28,7 @@ export default function PortalLayout() {
   const { status, user, signOut } = useSession();
   const clinic = useClinic().data;
   const navigate = useNavigate();
+  const isHome = useLocation().pathname === '/';
   const isPatient = user?.role === 'PATIENT';
 
   async function leave() {
@@ -55,7 +57,7 @@ export default function PortalLayout() {
       >
         Saltar al contenido
       </a>
-      <header className="border-b bg-card">
+      <header>
         <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-2 px-4">
           <Link to="/" aria-label="PodoCare, inicio" className="inline-flex min-h-11 items-center">
             <Brand />
@@ -102,9 +104,10 @@ export default function PortalLayout() {
             )}
           </div>
         </div>
-        <nav aria-label="Principal" className="flex gap-6 border-t px-4 md:hidden">
+        <nav aria-label="Principal" className="flex gap-6 px-4 md:hidden">
           {links}
         </nav>
+        {!isHome && <WaveEdge className="h-7 text-sea" />}
       </header>
       <main
         id="contenido"
@@ -113,8 +116,9 @@ export default function PortalLayout() {
       >
         <Outlet />
       </main>
-      <footer className="border-t bg-secondary">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 sm:flex-row sm:justify-between">
+      <footer className="mt-10 bg-primary text-primary-foreground">
+        <WaveEdge className="h-9 text-background" />
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-6 pb-10 sm:flex-row sm:justify-between">
           {clinic && (
             <address className="not-italic">
               <p className="font-semibold">{clinic.name}</p>
@@ -123,7 +127,7 @@ export default function PortalLayout() {
               </p>
               <p>
                 <a
-                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary-foreground"
                   href={`tel:${clinic.phone.replace(/\s/g, '')}`}
                 >
                   {clinic.phone}
@@ -133,7 +137,7 @@ export default function PortalLayout() {
           )}
           <Link
             to="/privacidad"
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary-foreground"
           >
             Privacidad y términos
           </Link>

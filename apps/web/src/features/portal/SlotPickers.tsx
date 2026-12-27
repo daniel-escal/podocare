@@ -87,7 +87,7 @@ export function TimePicker({ clinic, query, date, selected, onSelect }: TimeProp
                   aria-pressed={slot.startsAt === selected}
                   className={cn(
                     tall,
-                    'border-input bg-card tabular-nums',
+                    'border-transparent bg-sand font-semibold tabular-nums shadow-none hover:bg-sand-strong',
                     slot.startsAt === selected &&
                       'border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
                   )}

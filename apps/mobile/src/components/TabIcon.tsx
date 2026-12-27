@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from './Button';
-import { color } from './theme';
+import { color, font } from './theme';
 
 export const tabIcon = (name: IconName) =>
   function TabIcon({ color: tint, size }: { color: ColorValue; size: number }) {
@@ -25,7 +25,7 @@ export function useTabOptions() {
       height: Math.round(48 + 16 * scale) + bottom,
       paddingBottom: bottom + 4,
     },
-    tabBarLabelStyle: { fontSize: 12, lineHeight: 16 },
+    tabBarLabelStyle: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
     sceneStyle: { backgroundColor: color.background },
   };
 }

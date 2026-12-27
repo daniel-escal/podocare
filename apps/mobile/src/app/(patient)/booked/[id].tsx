@@ -1,16 +1,17 @@
-import { Ionicons } from '@expo/vector-icons';
-import { formatDuration, formatPrice, fullName } from '@podocare/contracts';
+import { formatDuration, formatPrice, fullName, toLocalDate } from '@podocare/contracts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { Footprint } from '@/components/Footprint';
 import { Facts, Section } from '@/components/List';
 import { Screen } from '@/components/Screen';
 import { Query } from '@/components/States';
 import { Text } from '@/components/Text';
-import { color, space } from '@/components/theme';
-import { dateTimeLabel } from '@/lib/dates';
+import { color, radius, space } from '@/components/theme';
+import { BigTime } from '@/features/booking/BigTime';
+import { longDate } from '@/lib/dates';
 import { registerForPush } from '@/lib/push';
 import { useAppointment, useClinic, useTimezone } from '@/lib/queries';
 
@@ -37,16 +38,23 @@ export default function Booked() {
         </View>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.sm, paddingTop: insets.top + space.lg }}>
-        <Ionicons name="checkmark-circle" size={56} color={color.accent} />
-        <Text variant="title">Cita confirmada</Text>
-      </View>
       <Query query={query}>
         {(a) => (
           <>
+            <View style={[styles.done, { marginTop: insets.top }]}>
+              <Footprint size={72} tint={color.onPrimary} />
+              <Text variant="title" tone="onPrimary">
+                Cita confirmada
+              </Text>
+              <View>
+                <Text variant="heading" tone="onPrimary">
+                  {longDate(toLocalDate(a.startsAt, tz))}
+                </Text>
+                <BigTime startsAt={a.startsAt} timezone={tz} tone="onPrimary" />
+              </View>
+            </View>
             <Facts
               items={[
-                ['Fecha', dateTimeLabel(a.startsAt, tz)],
                 ['Servicio', `${a.service.name} · ${formatDuration(a.durationMinutes)}`],
                 ['Profesional', fullName(a.professional)],
                 ['Precio', `${formatPrice(a.priceCents)}, se paga en la clínica`],
@@ -69,3 +77,12 @@ export default function Booked() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  done: {
+    gap: space.lg,
+    padding: space.xl,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+  },
+});

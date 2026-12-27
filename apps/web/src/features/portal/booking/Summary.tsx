@@ -1,12 +1,12 @@
 import {
   formatDuration,
   formatPrice,
-  spokenTime,
   toLocalDate,
   type PublicClinic,
   type Service,
 } from '@podocare/contracts';
 import { longDate } from '../dates';
+import { BigTime } from './BigTime';
 
 interface Props {
   clinic: PublicClinic;
@@ -17,9 +17,9 @@ interface Props {
 
 export function Summary({ clinic, service, professionalName, time }: Props) {
   return (
-    <section aria-label="Tu cita" className="rounded-md border bg-card px-5 py-5">
+    <section aria-label="Tu cita" className="rounded-3xl bg-sand px-6 py-6">
       <p className="text-2xl font-semibold">{longDate(toLocalDate(time, clinic.timezone))}</p>
-      <p className="text-2xl font-semibold tabular-nums">{spokenTime(time, clinic.timezone)}</p>
+      <BigTime startsAt={time} timezone={clinic.timezone} />
       <p className="mt-3">
         {service.name}
         {professionalName && ` con ${professionalName}`}, {formatDuration(service.durationMinutes)}

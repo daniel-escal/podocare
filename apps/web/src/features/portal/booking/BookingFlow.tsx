@@ -16,6 +16,7 @@ import { api } from '@/lib/api';
 import { errorMessage, useSession } from '@/lib/session';
 import { cn } from '@/lib/utils';
 import { longDate } from '../dates';
+import { Footprint } from '../Beach';
 import { RegisterForm } from '../RegisterForm';
 import { DatePicker, TimePicker } from '../SlotPickers';
 import { Notice, SubmitButton, tall, textLink } from '../ui';
@@ -134,11 +135,19 @@ export function BookingFlow({
           Volver
         </Button>
       )}
-      <p className="text-muted-foreground">Paso {STEP[view]} de 3</p>
+      <div className="mb-2 flex items-center gap-1.5">
+        {[1, 2, 3].map((n) => (
+          <Footprint
+            key={n}
+            className={cn('h-10', n <= STEP[view] ? 'text-action' : 'text-input/40')}
+          />
+        ))}
+        <p className="ml-2 text-muted-foreground">Paso {STEP[view]} de 3</p>
+      </div>
       <h1
         ref={heading}
         tabIndex={-1}
-        className="mb-6 text-3xl font-semibold tracking-tight outline-none md:text-4xl"
+        className="mb-6 text-4xl leading-tight font-bold tracking-tight outline-none md:text-5xl"
       >
         {title}
       </h1>
@@ -182,7 +191,7 @@ export function BookingFlow({
                 onChange={(e) => params.update({ professional: e.target.value || null }, true)}
                 className={cn(
                   tall,
-                  'w-full rounded-md border border-input bg-card px-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+                  'w-full rounded-2xl border border-input bg-card px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
                 )}
               >
                 <option value="">Me da igual</option>
@@ -205,7 +214,7 @@ export function BookingFlow({
 
       {view === 'hour' && date && (
         <>
-          <p className="mb-4 text-xl font-semibold">{longDate(date)}</p>
+          <p className="mb-4 text-2xl font-semibold">{longDate(date)}</p>
           <TimePicker
             clinic={clinic}
             query={query}
@@ -244,7 +253,7 @@ export function BookingFlow({
             </form>
           ) : (
             <section aria-labelledby="account-heading" className="mt-8">
-              <h2 id="account-heading" className="text-2xl font-semibold">
+              <h2 id="account-heading" className="text-2xl font-bold">
                 Tus datos
               </h2>
               <p className="mb-4">

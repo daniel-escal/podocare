@@ -1,4 +1,8 @@
+import { Lexend_400Regular } from '@expo-google-fonts/lexend/400Regular';
+import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
+import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -14,6 +18,9 @@ import { ApiError } from '@podocare/api-client';
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  const [loaded, fontError] = useFonts({ Lexend_400Regular, Lexend_600SemiBold, Lexend_700Bold });
+  // Si la letra falla, se sigue con la del sistema.
+  if (!loaded && !fontError) return null;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>

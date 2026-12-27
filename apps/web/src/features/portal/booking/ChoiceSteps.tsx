@@ -1,6 +1,5 @@
 import {
   formatPrice,
-  spokenTime,
   suggestSlots,
   toLocalDate,
   type AvailabilitySlot,
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { addDays, longDate } from '../dates';
 import { bookingWindow, useAvailability } from '../queries';
+import { BigTime } from './BigTime';
 import { ErrorState, ListSkeleton, tall } from '../ui';
 
 function Choice({ onClick, children }: { onClick: () => void; children: ReactNode }) {
@@ -21,7 +21,7 @@ function Choice({ onClick, children }: { onClick: () => void; children: ReactNod
       <button
         type="button"
         onClick={onClick}
-        className="flex min-h-20 w-full items-center gap-4 rounded-md border border-input bg-card px-5 py-4 text-left outline-none hover:border-primary hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+        className="flex min-h-20 w-full items-center gap-4 rounded-3xl bg-sand px-6 py-5 text-left outline-none hover:bg-sand-strong focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <span className="min-w-0 flex-1">{children}</span>
         <ChevronRight className="size-7 shrink-0 text-primary" aria-hidden />
@@ -43,7 +43,7 @@ export function ServiceStep({
     <ul className="space-y-3">
       {services.map((s) => (
         <Choice key={s.id} onClick={() => onSelect(s.id)}>
-          <span className="block text-xl font-semibold">{s.name}</span>
+          <span className="block text-xl font-bold">{s.name}</span>
           {s.description && <span className="block">{s.description}</span>}
           <span className="block font-medium tabular-nums">{formatPrice(s.priceCents)}</span>
         </Choice>
@@ -75,12 +75,10 @@ export function QuickStep({
         <ul className="space-y-3">
           {slots.map((slot) => (
             <Choice key={slot.startsAt} onClick={() => onSelect(slot)}>
-              <span className="block text-xl font-semibold">
+              <span className="block text-xl">
                 {longDate(toLocalDate(slot.startsAt, clinic.timezone))}
               </span>
-              <span className="block text-xl tabular-nums">
-                {spokenTime(slot.startsAt, clinic.timezone)}
-              </span>
+              <BigTime startsAt={slot.startsAt} timezone={clinic.timezone} />
             </Choice>
           ))}
         </ul>
@@ -89,7 +87,7 @@ export function QuickStep({
       )}
       <Button
         variant="outline"
-        className={cn(tall, 'mt-6 w-full border-input bg-card')}
+        className={cn(tall, 'mt-6 w-full border-input bg-transparent')}
         onClick={onOtherDays}
       >
         Ver otros días y horas

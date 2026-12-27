@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { color, radius, space } from '@/components/theme';
@@ -8,11 +9,14 @@ export function ChoiceCard({
   title,
   detail,
   note,
+  children,
   onPress,
 }: {
   title: string;
   detail: string;
   note?: string;
+  /** Sustituye a los textos cuando hace falta otro dibujo. */
+  children?: ReactNode;
   onPress: () => void;
 }) {
   return (
@@ -23,9 +27,13 @@ export function ChoiceCard({
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.text}>
-        <Text variant="heading">{title}</Text>
-        <Text>{detail}</Text>
-        {note && <Text variant="strong">{note}</Text>}
+        {children ?? (
+          <>
+            <Text variant="heading">{title}</Text>
+            <Text>{detail}</Text>
+            {note && <Text variant="heading">{note}</Text>}
+          </>
+        )}
       </View>
       <Ionicons name="chevron-forward" size={26} color={color.primary} />
     </Pressable>
@@ -38,11 +46,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    backgroundColor: color.surface,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    borderRadius: radius.md,
+    backgroundColor: color.sand,
+    borderRadius: radius.lg,
   },
-  pressed: { backgroundColor: color.surfaceMuted },
+  pressed: { backgroundColor: color.sandStrong },
   text: { flex: 1, gap: 2 },
 });

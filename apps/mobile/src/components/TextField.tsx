@@ -3,7 +3,7 @@ import { use, useState, type ComponentRef, type Ref } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { LargeText, Text } from './Text';
-import { color, radius, space, TOUCH } from './theme';
+import { color, font, radius, space, TOUCH } from './theme';
 
 type InputProps = TextInputProps & {
   label: string;
@@ -92,7 +92,7 @@ export function FormInput<In extends FieldValues, Out>({
 
 const styles = StyleSheet.create({
   field: { gap: space.xs },
-  label: { fontWeight: '600' },
+  label: { fontFamily: font.semibold },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -107,6 +107,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: TOUCH + 4,
     paddingHorizontal: space.md,
+    fontFamily: font.regular,
     fontSize: 16,
     color: color.text,
     outlineWidth: 0,

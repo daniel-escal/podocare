@@ -37,7 +37,7 @@ function policyNotice({ permissions }: Appointment, clinic: PublicClinic) {
 export function UpcomingAppointment({ appointment: a, clinic, onCancel, onReschedule }: Props) {
   const notice = policyNotice(a, clinic);
   return (
-    <li className="rounded-lg border bg-card p-5">
+    <li className="rounded-3xl bg-sand p-6">
       <p className="text-2xl font-semibold tracking-tight tabular-nums">
         {formatLongDate(a.startsAt, clinic.timezone)}, {formatTime(a.startsAt, clinic.timezone)}
       </p>
@@ -50,7 +50,7 @@ export function UpcomingAppointment({ appointment: a, clinic, onCancel, onResche
           <strong>Antes de venir:</strong> {a.service.preparation}
         </p>
       )}
-      {notice && <p className="mt-3 rounded-md bg-warning-soft px-3 py-2 text-warning">{notice}</p>}
+      {notice && <p className="mt-3 rounded-2xl bg-card px-4 py-3 text-warning">{notice}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {a.permissions.canReschedule && (
           <Button variant="outline" className={cn(tall, 'border-input')} onClick={onReschedule}>

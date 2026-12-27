@@ -8,7 +8,9 @@ import { errorMessage } from '@/lib/session';
 import { cn } from '@/lib/utils';
 
 /** Buena parte de los pacientes son mayores: botones de 48 px y texto de 18 px. */
-export const tall = 'h-12 text-lg';
+export const tall = 'h-13 rounded-2xl text-lg';
+/** El botón principal del paciente, uno por pantalla. */
+export const action = 'bg-action font-semibold hover:bg-action-pressed';
 export const textLink =
   'inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4';
 
@@ -21,7 +23,7 @@ export function useTitle(title: string) {
 export function PageTitle({ children, intro }: { children: ReactNode; intro?: ReactNode }) {
   return (
     <header className="mb-8">
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{children}</h1>
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{children}</h1>
       {intro && <p className="mt-2 max-w-prose text-muted-foreground">{intro}</p>}
     </header>
   );
@@ -42,7 +44,7 @@ export function Notice({
   return (
     <div
       role={tone === 'success' ? 'status' : 'alert'}
-      className={cn('rounded-md px-4 py-3', tones[tone])}
+      className={cn('rounded-2xl px-5 py-4', tones[tone])}
     >
       {children}
     </div>
@@ -51,7 +53,7 @@ export function Notice({
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
-    <div role="alert" className="rounded-md bg-destructive-soft px-4 py-4 text-destructive">
+    <div role="alert" className="rounded-2xl bg-destructive-soft px-5 py-4 text-destructive">
       <p>{errorMessage(error)}</p>
       <Button variant="outline" className={cn(tall, 'mt-3 text-foreground')} onClick={onRetry}>
         Reintentar
@@ -64,7 +66,7 @@ export function ListSkeleton({ rows = 3, className }: { rows?: number; className
   return (
     <div role="status" aria-label="Cargando" className="space-y-3">
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className={cn('h-16 w-full', className)} />
+        <Skeleton key={i} className={cn('h-20 w-full rounded-3xl', className)} />
       ))}
     </div>
   );
@@ -75,10 +77,17 @@ export function SubmitButton({
   children,
   className,
   disabled,
+  variant,
   ...props
 }: ComponentProps<typeof Button> & { pending: boolean }) {
   return (
-    <Button type="submit" className={cn(tall, className)} disabled={pending || disabled} {...props}>
+    <Button
+      type="submit"
+      variant={variant}
+      className={cn(tall, !variant && action, className)}
+      disabled={pending || disabled}
+      {...props}
+    >
       {pending && <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden />}
       {children}
     </Button>

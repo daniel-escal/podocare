@@ -2,14 +2,18 @@
 
 **Público.** Pacientes de cualquier edad, muchos mayores, y personal de recepción con prisa. Priman la claridad y la rapidez.
 
+## La idea: un paseo por la orilla
+Arena, mar y huellas. Las huellas dicen por qué paso de la reserva vas, así que ayudan además de decorar. Los originales están en `docs/marca`.
+
 ## Reglas
-- Fondo hueso, superficies blancas, tinta azul petróleo, verde petróleo para la acción principal y salvia para lo positivo. **Una** acción principal por pantalla.
-- Jerarquía con tamaño y peso tipográfico, no con cajas. Una tarjeta solo cuando agrupa algo que se toca o se compara; nunca tarjetas dentro de tarjetas.
-- Bordes finos; sombra solo en lo que flota. Sin degradados, cristal, brillos, emojis ni ilustraciones de archivo.
-- Radios de 4, 6 y 8 px (12 como máximo en móvil). Nada de «píldoras» salvo avatares.
-- Números tabulares en horas, precios y tablas.
+- **Colores.** Arena para lo que se elige y para la portada; azul mar para enlaces, selección, la cita confirmada y todo el panel; rojo para el botón principal del paciente, **uno por pantalla**. Los errores y lo que borra van en granate, nunca en ese rojo. Los valores viven en `packages/contracts/src/tokens.ts`.
+- **La hora de la cita es siempre lo más grande.**
+- **Letra:** Lexend, diseñada para leer con facilidad. Títulos en negrita y texto normal; sin más familias.
+- **Formas:** esquinas de 24 px en tarjetas y 16 px en botones del paciente. El panel usa 6 y 8 px.
+- Las tarjetas de arena no llevan borde ni sombra. Nunca una tarjeta dentro de otra.
+- La ola aparece solo en el borde superior de las páginas y en el pie. El panel y las pantallas del profesional no llevan dibujos: ahí se trabaja con muchos datos.
+- Los dibujos son decorativos y se ocultan a los lectores de pantalla.
 - Animación solo para explicar un cambio de estado, por debajo de 200 ms, y respetando `prefers-reduced-motion`.
-- Evitar lo genérico: rejillas de tarjetas iguales con icono, antetítulos en mayúsculas, héroes con estadísticas inventadas.
 
 ## Textos
 - Español de España, tuteo, frases cortas. Los botones dicen lo que hacen: «Confirmar cita», no «Aceptar». El aviso posterior usa el mismo verbo: «Cita confirmada».

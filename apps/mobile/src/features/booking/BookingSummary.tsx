@@ -1,7 +1,6 @@
 import {
   formatDuration,
   formatPrice,
-  spokenTime,
   toLocalDate,
   type PublicClinic,
   type Service,
@@ -10,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { color, radius, space } from '@/components/theme';
 import { longDate } from '@/lib/dates';
+import { BigTime } from './BigTime';
 
 export function BookingSummary({
   clinic,
@@ -26,7 +26,7 @@ export function BookingSummary({
     <View style={styles.box}>
       <View>
         <Text variant="heading">{longDate(toLocalDate(startsAt, clinic.timezone))}</Text>
-        <Text variant="heading">{spokenTime(startsAt, clinic.timezone)}</Text>
+        <BigTime startsAt={startsAt} timezone={clinic.timezone} />
       </View>
       <View>
         <Text>
@@ -51,9 +51,7 @@ const styles = StyleSheet.create({
   box: {
     gap: space.md,
     padding: space.lg,
-    backgroundColor: color.surface,
-    borderWidth: 1,
-    borderColor: color.border,
-    borderRadius: radius.md,
+    backgroundColor: color.sand,
+    borderRadius: radius.lg,
   },
 });

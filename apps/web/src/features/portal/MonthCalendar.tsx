@@ -103,7 +103,7 @@ export function MonthCalendar({
         <Button
           type="button"
           variant="outline"
-          className="size-11"
+          className="size-11 rounded-xl"
           aria-label="Mes anterior"
           disabled={month <= monthOf(min)}
           onClick={() => onMonthChange(addMonths(month, -1))}
@@ -116,7 +116,7 @@ export function MonthCalendar({
         <Button
           type="button"
           variant="outline"
-          className="size-11"
+          className="size-11 rounded-xl"
           aria-label="Mes siguiente"
           disabled={month >= monthOf(max)}
           onClick={() => onMonthChange(addMonths(month, 1))}
@@ -157,10 +157,8 @@ export function MonthCalendar({
                       if (free) onSelect(date);
                     }}
                     className={cn(
-                      'flex h-12 w-full flex-col items-center justify-center rounded-md tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
-                      free
-                        ? 'border border-input bg-card font-semibold hover:bg-accent'
-                        : 'text-muted-foreground',
+                      'flex h-12 w-full flex-col items-center justify-center rounded-xl tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+                      free ? 'bg-sand font-semibold hover:bg-sand-strong' : 'text-muted-foreground',
                       isSelected &&
                         'border-primary bg-primary text-primary-foreground hover:bg-primary',
                     )}

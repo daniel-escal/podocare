@@ -25,6 +25,7 @@ import { successHaptic } from '@/lib/haptics';
 import { callPhone } from '@/lib/links';
 import { useClinic, useInvalidateAppointments, useProfessionals, useServices } from '@/lib/queries';
 import { useSession } from '@/lib/session';
+import { BigTime } from './BigTime';
 import { BookingSummary } from './BookingSummary';
 import { Calendar } from './Calendar';
 import { ChoiceCard } from './ChoiceCard';
@@ -205,7 +206,10 @@ export function BookingFlow({ initial, onInitialUsed, onBooked, onExit, onLogin,
               title={longDate(toLocalDate(slot.startsAt, timezone))}
               detail={spokenTime(slot.startsAt, timezone)}
               onPress={() => update({ startsAt: slot.startsAt })}
-            />
+            >
+              <Text>{longDate(toLocalDate(slot.startsAt, timezone))}</Text>
+              <BigTime startsAt={slot.startsAt} timezone={timezone} />
+            </ChoiceCard>
           ))}
           {first ? (
             <Button

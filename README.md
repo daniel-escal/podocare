@@ -121,7 +121,7 @@ npm run test:e2e     # necesita API, web (5180), móvil web (8081) y Chrome
 | API: cálculo de huecos y reglas | 18 |
 | API contra PostgreSQL real: reservas, concurrencia y permisos | 50 |
 | Cliente de la API | 3 |
-| Web | 67 |
+| Web | 76 |
 | Móvil | 12 |
 | Navegador, de extremo a extremo | 2 |
 

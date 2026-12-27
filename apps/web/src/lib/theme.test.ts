@@ -24,7 +24,7 @@ const mapping: Record<keyof typeof tokens.color, string[]> = {
   primary: ['primary', 'ring'],
   primaryPressed: [], // solo lo usa la app móvil
   onPrimary: ['primary-foreground'],
-  accent: ['sage'],
+  accent: ['sea'],
   accentSoft: ['accent'],
   onAccentSoft: ['accent-foreground'],
   info: ['info'],
@@ -33,6 +33,10 @@ const mapping: Record<keyof typeof tokens.color, string[]> = {
   warningSoft: ['warning-soft'],
   danger: ['destructive'],
   dangerSoft: ['destructive-soft'],
+  action: ['action'],
+  actionPressed: ['action-pressed'],
+  sand: ['sand'],
+  sandStrong: ['sand-strong'],
 };
 
 function luminance(color: string) {
@@ -72,6 +76,11 @@ describe('tema', () => {
     ['destructive', 'destructive-soft'],
     ['destructive', 'card'],
     ['destructive', 'background'],
+    ['primary-foreground', 'action'],
+    ['foreground', 'sand'],
+    ['foreground', 'sand-strong'],
+    ['primary', 'sand'],
+    ['muted-foreground', 'sand'],
   ])('%s sobre %s cumple AA', (fg, bg) => {
     expect(contrast(hex(fg), hex(bg))).toBeGreaterThanOrEqual(4.5);
   });

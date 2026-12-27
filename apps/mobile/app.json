@@ -6,14 +6,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F7F6F2",
+    "backgroundColor": "#FFFDF7",
     "icon": "./assets/icon.png",
     "ios": { "supportsTablet": true, "bundleIdentifier": "com.podocare.app" },
     "android": {
       "package": "com.podocare.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#134B50"
+        "backgroundColor": "#FFD877"
       }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png" },
@@ -22,9 +22,9 @@
       "expo-secure-store",
       [
         "expo-splash-screen",
-        { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#F7F6F2" }
+        { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#FFFDF7" }
       ],
-      ["expo-notifications", { "color": "#134B50" }]
+      ["expo-notifications", { "color": "#0B6E80" }]
     ],
     "experiments": { "typedRoutes": true }
   }

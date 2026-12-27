@@ -1,4 +1,4 @@
-import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { use, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,7 +8,9 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LargeText } from './Text';
 import { color, space } from './theme';
+import { Wave, WAVE } from './Wave';
 
 interface Props {
   children: ReactNode;
@@ -24,6 +26,7 @@ interface Props {
 
 export function Screen({ children, footer, onRefresh, safeTop, safeBottom, scrollRef }: Props) {
   const insets = useSafeAreaInsets();
+  const wave = use(LargeText) && safeTop;
   const [refreshing, setRefreshing] = useState(false);
   const bottom = safeBottom ? insets.bottom : 0;
   const refresh = async () => {
@@ -43,7 +46,7 @@ export function Screen({ children, footer, onRefresh, safeTop, safeBottom, scrol
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: (safeTop ? insets.top : 0) + space.lg,
+            paddingTop: (safeTop ? insets.top : 0) + (wave ? WAVE + space.sm : space.lg),
             paddingBottom: (footer ? 0 : bottom) + space.xxl,
           },
         ]}
@@ -57,6 +60,7 @@ export function Screen({ children, footer, onRefresh, safeTop, safeBottom, scrol
           )
         }
       >
+        {wave && <Wave />}
         {children}
       </ScrollView>
       {footer && (

@@ -1,6 +1,6 @@
 import { createContext, use } from 'react';
 import { Text as RNText, StyleSheet, type TextProps } from 'react-native';
-import { color } from './theme';
+import { color, font } from './theme';
 
 type Variant = 'title' | 'heading' | 'body' | 'strong' | 'small' | 'figure';
 type Tone = 'default' | 'muted' | 'danger' | 'primary' | 'onPrimary';
@@ -32,21 +32,26 @@ export function Text({
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 26, fontWeight: '700', letterSpacing: -0.3 },
-  heading: { fontSize: 19, fontWeight: '600' },
-  body: { fontSize: 16, lineHeight: 23 },
-  strong: { fontSize: 16, fontWeight: '600', lineHeight: 23 },
-  small: { fontSize: 14, lineHeight: 20 },
-  figure: { fontSize: 34, fontWeight: '700', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  title: { fontFamily: font.bold, fontSize: 25, letterSpacing: -0.4 },
+  heading: { fontFamily: font.semibold, fontSize: 18 },
+  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 23 },
+  strong: { fontFamily: font.semibold, fontSize: 15, lineHeight: 23 },
+  small: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  figure: {
+    fontFamily: font.bold,
+    fontSize: 34,
+    letterSpacing: -0.5,
+    fontVariant: ['tabular-nums'],
+  },
   tabular: { fontVariant: ['tabular-nums'] },
 });
 const big = StyleSheet.create({
-  title: { fontSize: 28 },
+  title: { fontSize: 30, lineHeight: 36 },
   heading: { fontSize: 22 },
   body: { fontSize: 18, lineHeight: 26 },
   strong: { fontSize: 18, lineHeight: 26 },
   small: { fontSize: 16, lineHeight: 23 },
-  figure: {},
+  figure: { fontSize: 42 },
 });
 const tones = StyleSheet.create({
   default: { color: color.text },

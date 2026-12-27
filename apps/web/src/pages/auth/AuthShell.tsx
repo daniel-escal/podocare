@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Brand } from '@/components/Brand';
+import { WaveEdge } from '@/features/portal/Beach';
 import { useTitle } from '@/features/portal/ui';
 
 export function AuthShell({
@@ -15,15 +16,16 @@ export function AuthShell({
   useTitle(title);
   return (
     <div className="min-h-dvh text-lg">
-      <header className="border-b bg-card">
+      <header>
         <div className="mx-auto flex min-h-16 max-w-md items-center px-4">
           <Link to="/" aria-label="PodoCare, inicio" className="inline-flex min-h-11 items-center">
             <Brand />
           </Link>
         </div>
+        <WaveEdge className="h-7 text-sea" />
       </header>
       <main className="mx-auto max-w-md px-4 py-8 md:py-14">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
         {intro && <p className="mt-2 text-muted-foreground">{intro}</p>}
         <div className="mt-6">{children}</div>
       </main>

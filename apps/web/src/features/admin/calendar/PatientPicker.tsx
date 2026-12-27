@@ -131,7 +131,7 @@ function NewPatient({
   });
   return (
     <fieldset
-      className="space-y-3 border-l-2 border-sage pl-3"
+      className="space-y-3 border-l-2 border-sea pl-3"
       onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
     >
       <legend className="text-sm font-medium">Paciente nuevo</legend>

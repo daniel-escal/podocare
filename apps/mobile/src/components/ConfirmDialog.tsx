@@ -60,7 +60,7 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(20,40,45,0.45)',
+    backgroundColor: 'rgba(12,53,71,0.5)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: space.lg,

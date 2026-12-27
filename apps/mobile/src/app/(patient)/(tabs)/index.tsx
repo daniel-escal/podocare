@@ -7,7 +7,7 @@ import { Highlight } from '@/components/Highlight';
 import { Screen } from '@/components/Screen';
 import { Empty, Query } from '@/components/States';
 import { Text } from '@/components/Text';
-import { color, radius, space, TOUCH } from '@/components/theme';
+import { color, font, radius, space, TOUCH } from '@/components/theme';
 import { ClinicInfo } from '@/features/appointments/ClinicInfo';
 import {
   splitAppointments,
@@ -91,5 +91,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.danger,
     alignItems: 'center',
   },
-  badgeText: { fontSize: 11, fontWeight: '700' },
+  badgeText: { fontFamily: font.bold, fontSize: 11 },
 });
