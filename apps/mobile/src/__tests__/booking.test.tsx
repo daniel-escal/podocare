@@ -1,11 +1,9 @@
 import { ApiError } from '@podocare/api-client';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { BookingFlow } from '@/features/booking/BookingFlow';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
 import { api } from '@/lib/api';
 import { addDays, longDate, toInstant, todayIn } from '@/lib/dates';
-import { appointment, clinic, mockSession, Providers, service } from './fixtures';
-
-jest.mock('expo-router', () => ({ useFocusEffect: () => undefined }));
+import { appointment, clinic, mockSession, service, user } from './fixtures';
 
 const date = addDays(todayIn(clinic.timezone), 2);
 const slot = (time: string) => ({
@@ -14,8 +12,13 @@ const slot = (time: string) => ({
   professionalIds: ['p1'],
 });
 
-function mockApi() {
-  mockSession('PATIENT');
+function mockApi(role: 'PATIENT' | null = 'PATIENT') {
+  mockSession(role);
+  jest
+    .spyOn(api.appointments, 'list')
+    .mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 100 });
+  jest.spyOn(api.appointments, 'get').mockResolvedValue(appointment());
+  jest.spyOn(api.notifications, 'list').mockResolvedValue({ items: [], unread: 0 });
   jest.spyOn(api.clinic, 'get').mockResolvedValue(clinic);
   jest.spyOn(api.services, 'list').mockResolvedValue([service]);
   jest.spyOn(api.professionals, 'list').mockResolvedValue([
@@ -36,44 +39,115 @@ function mockApi() {
   });
 }
 
-async function reachReview() {
-  await render(<BookingFlow onBooked={onBooked} />, { wrapper: Providers });
-  await fireEvent.press(await screen.findByRole('radio', { name: /Quiropodia/ }));
-  await fireEvent.press(await screen.findByRole('radio', { name: /Primero disponible/ }));
-  await fireEvent.press(await screen.findByRole('button', { name: longDate(date) }));
-  await fireEvent.press(await screen.findByRole('button', { name: 'A las 10:00' }));
-  await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
-  await screen.findByText('Revisa tu cita');
-}
-const onBooked = jest.fn();
-beforeEach(() => jest.clearAllMocks());
+const press = async (name: string | RegExp) =>
+  fireEvent.press(await screen.findByRole('button', { name }));
+const quick = `${longDate(date)}, 10:00 de la mañana`;
 
-test('reserva una cita paso a paso', async () => {
+async function fillAccount() {
+  for (const [label, value] of [
+    ['Nombre', 'Lucía'],
+    ['Apellidos', 'Demo'],
+    ['Correo', 'demo@podocare.test'],
+    ['Teléfono', '600 000 000'],
+    ['Contraseña', 'tres palabras seguidas'],
+  ] as const)
+    await fireEvent.changeText(await screen.findByLabelText(label), value);
+  await fireEvent.press(screen.getByRole('checkbox'));
+  await press('Confirmar cita');
+}
+const mockRegister = () =>
+  jest
+    .spyOn(api.auth, 'register')
+    .mockResolvedValue({ accessToken: 't', expiresIn: 900, user: user('PATIENT') });
+const slotTaken = () =>
+  jest
+    .spyOn(api.appointments, 'create')
+    .mockRejectedValue(new ApiError(409, 'SLOT_TAKEN', 'Ocupado'));
+
+afterEach(() => jest.restoreAllMocks());
+
+test('con sesión se reserva en tres toques', async () => {
   mockApi();
   const create = jest.spyOn(api.appointments, 'create').mockResolvedValue(appointment());
-  await reachReview();
-  expect(screen.getByText('35 €, se paga en la clínica')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Confirmar cita' }));
-  await screen.findByText('¿Qué necesitas?');
+  await renderRouter('./src/app', { initialUrl: '/book' });
+  await press(/^Quiropodia/);
+  await press(quick);
+  await press('Confirmar cita');
+  expect(await screen.findByText('Cita confirmada')).toBeOnTheScreen();
   expect(create).toHaveBeenCalledWith({
     serviceId: 's1',
     professionalId: null,
     startsAt: slot('10:00').startsAt,
   });
-  expect(onBooked).toHaveBeenCalled();
 });
 
-test('ante SLOT_TAKEN explica, recarga y vuelve a la hora sin perder lo elegido', async () => {
+test('se puede elegir otro día y otra hora, y volver', async () => {
+  mockApi();
+  await renderRouter('./src/app', { initialUrl: '/book' });
+  await press(/^Quiropodia/);
+  await press('Ver otros días y horas');
+  await press(longDate(date));
+  await press('A las 10:45');
+  expect(await screen.findByText('10:45 de la mañana')).toBeOnTheScreen();
+  await press('Volver');
+  expect(await screen.findByText('Elige la hora')).toBeOnTheScreen();
+});
+
+test('si la hora se ocupa, lo explica, recarga y conserva el servicio', async () => {
   const availability = mockApi();
-  jest
-    .spyOn(api.appointments, 'create')
-    .mockRejectedValue(new ApiError(409, 'SLOT_TAKEN', 'Ocupado'));
-  await reachReview();
+  slotTaken();
+  await renderRouter('./src/app', { initialUrl: '/book' });
+  await press(/^Quiropodia/);
+  await press(quick);
   const calls = availability.mock.calls.length;
-  await fireEvent.press(screen.getByRole('button', { name: 'Confirmar cita' }));
-  expect(await screen.findByText(/Alguien acaba de reservar ese hueco/)).toBeOnTheScreen();
-  expect(screen.getByText('Paso 4 de 6')).toBeOnTheScreen();
-  expect(screen.getByText(new RegExp(longDate(date)))).toBeOnTheScreen();
+  await press('Confirmar cita');
+  expect(await screen.findByText(/acaba de ocuparla otra persona/)).toBeOnTheScreen();
+  expect(screen.getByText('¿Cuándo quieres venir?')).toBeOnTheScreen();
   expect(availability.mock.calls.length).toBeGreaterThan(calls);
-  expect(onBooked).not.toHaveBeenCalled();
+});
+
+test('sin cuenta se empieza por la cita, y un solo botón crea la cuenta y reserva', async () => {
+  mockApi(null);
+  const register = mockRegister();
+  jest.spyOn(api.appointments, 'create').mockResolvedValue(appointment());
+  await renderRouter('./src/app');
+  await press('Reservar cita');
+  await press(/^Quiropodia/);
+  await press(quick);
+  await fillAccount();
+  expect(await screen.findByText('Cita confirmada')).toBeOnTheScreen();
+  expect(register).toHaveBeenCalledTimes(1);
+});
+
+test('si la hora se ocupa mientras se crea la cuenta, sigue ya dentro y elige otra', async () => {
+  mockApi(null);
+  mockRegister();
+  slotTaken();
+  await renderRouter('./src/app');
+  await press('Reservar cita');
+  await press(/^Quiropodia/);
+  await press(quick);
+  await fillAccount();
+  expect(await screen.findByText(/acaba de ocuparla otra persona/)).toBeOnTheScreen();
+  expect(screen.getByText('¿Cuándo quieres venir?')).toBeOnTheScreen();
+});
+
+test('quien ya tiene cuenta entra a mitad de la reserva sin perder la hora', async () => {
+  mockApi(null);
+  jest
+    .spyOn(api.auth, 'login')
+    .mockResolvedValue({ accessToken: 't', expiresIn: 900, user: user('PATIENT') });
+  await renderRouter('./src/app');
+  await press('Reservar cita');
+  await press(/^Quiropodia/);
+  await press(quick);
+  await press('Ya tengo cuenta');
+  await fireEvent.changeText(
+    (await screen.findAllByLabelText('Correo')).at(-1)!,
+    'demo@podocare.test',
+  );
+  await fireEvent.changeText(screen.getAllByLabelText('Contraseña').at(-1)!, 'secreta');
+  await press('Entrar');
+  expect(await screen.findByText('¿Está todo bien?')).toBeOnTheScreen();
+  expect(await screen.findByText('10:00 de la mañana')).toBeOnTheScreen();
 });

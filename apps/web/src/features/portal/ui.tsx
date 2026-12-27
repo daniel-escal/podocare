@@ -7,8 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { errorMessage } from '@/lib/session';
 import { cn } from '@/lib/utils';
 
-/** Objetivo táctil de 44 px y texto de 16 px. */
-export const tall = 'h-11 text-base';
+/** Buena parte de los pacientes son mayores: botones de 48 px y texto de 18 px. */
+export const tall = 'h-12 text-lg';
 export const textLink =
   'inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4';
 
@@ -100,7 +100,7 @@ export function Field({ label, error, hint, type = 'text', className, ...props }
     [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <div className={cn('space-y-1.5', className)}>
-      <Label htmlFor={id} className="text-base">
+      <Label htmlFor={id} className="text-lg">
         {label}
       </Label>
       <div className="relative">
@@ -109,7 +109,7 @@ export function Field({ label, error, hint, type = 'text', className, ...props }
           type={isPassword && visible ? 'text' : type}
           aria-invalid={!!error}
           aria-describedby={describedBy}
-          className={cn(tall, 'bg-card md:text-base', isPassword && 'pr-12')}
+          className={cn(tall, 'bg-card md:text-lg', isPassword && 'pr-12')}
           {...props}
         />
         {isPassword && (
@@ -131,12 +131,12 @@ export function Field({ label, error, hint, type = 'text', className, ...props }
         )}
       </div>
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+        <p id={`${id}-hint`} className="text-base text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm font-medium text-destructive">
+        <p id={`${id}-error`} className="text-base font-medium text-destructive">
           {error}
         </p>
       )}

@@ -66,7 +66,7 @@ export function TimePicker({ clinic, query, date, selected, onSelect }: TimeProp
     return (
       <p role="status">No quedan huecos el {longDate(date).toLowerCase()}. Elige otra fecha.</p>
     );
-  const morning = slots.filter((s) => formatTime(s.startsAt, clinic.timezone) < '15:00');
+  const morning = slots.filter((s) => formatTime(s.startsAt, clinic.timezone) < '14:00');
   const groups = [
     ['Mañana', morning],
     ['Tarde', slots.filter((s) => !morning.includes(s))],

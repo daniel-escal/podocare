@@ -17,7 +17,7 @@ const tab = (name: string) => screen.queryByRole('button', { name: new RegExp(`^
 test('sin sesión se muestra la bienvenida', async () => {
   mockSession(null);
   await renderRouter('./src/app');
-  expect(await screen.findByRole('button', { name: 'Crear cuenta' })).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'Reservar cita' })).toBeOnTheScreen();
 });
 
 test('un paciente ve sus pestañas', async () => {

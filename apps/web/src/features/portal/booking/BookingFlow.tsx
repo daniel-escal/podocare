@@ -1,35 +1,32 @@
 import { ApiError } from '@podocare/api-client';
 import {
-  formatPrice,
   fullName,
-  toLocalDate,
+  type AuthResponse,
   type Professional,
   type PublicClinic,
+  type RegisterInput,
   type Service,
 } from '@podocare/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, Phone } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { errorMessage, useSession } from '@/lib/session';
 import { cn } from '@/lib/utils';
+import { longDate } from '../dates';
+import { RegisterForm } from '../RegisterForm';
 import { DatePicker, TimePicker } from '../SlotPickers';
-import { Notice, SubmitButton, tall } from '../ui';
-import { ProfessionalStep, ServiceStep } from './ChoiceSteps';
-import { DetailsStep } from './DetailsStep';
+import { Notice, SubmitButton, tall, textLink } from '../ui';
+import { QuickStep, ServiceStep } from './ChoiceSteps';
 import { Summary } from './Summary';
-import { ANY_PROFESSIONAL, STEPS, useBookingParams } from './useBookingParams';
+import { useBookingParams } from './useBookingParams';
 
-const HEADINGS = [
-  'Elige el servicio',
-  '¿Con quién quieres la cita?',
-  'Elige el día',
-  'Elige la hora',
-  'Tus datos',
-  'Revisa y confirma',
-];
+type View = 'service' | 'quick' | 'day' | 'hour' | 'confirm';
+const STEP: Record<View, number> = { service: 1, quick: 2, day: 2, hour: 2, confirm: 3 };
 
+/** Una sola pregunta por pantalla: qué, cuándo y confirmar. */
 export function BookingFlow({
   clinic,
   services,
@@ -39,193 +36,247 @@ export function BookingFlow({
   services: Service[];
   professionals: Professional[];
 }) {
-  const { user } = useSession();
+  const { user, signIn } = useSession();
+  const { pathname, search } = useLocation();
   const params = useBookingParams();
   const queryClient = useQueryClient();
-  const [slotTaken, setSlotTaken] = useState<string | null>(null);
 
   const service = services.find((s) => s.id === params.service) ?? null;
   const eligible = service
     ? professionals.filter((p) => service.professionalIds.includes(p.id))
     : [];
   const professional = eligible.find((p) => p.id === params.professional) ?? null;
-  const professionalChosen = professional
-    ? professional.id
-    : params.professional === ANY_PROFESSIONAL
-      ? ANY_PROFESSIONAL
-      : null;
-  const date = professionalChosen ? params.date : null;
-  const time =
-    date && params.time && toLocalDate(params.time, clinic.timezone) === date ? params.time : null;
-
-  // Nunca se puede saltar un paso sin completar los anteriores.
-  const reachable = !service ? 1 : !professionalChosen ? 2 : !date ? 3 : !time ? 4 : !user ? 5 : 6;
-  const step = Math.min(params.step ?? Math.min(reachable, 5), reachable);
+  const { date, time } = params;
+  const view: View = !service
+    ? 'service'
+    : time
+      ? 'confirm'
+      : date
+        ? 'hour'
+        : params.otherDays
+          ? 'day'
+          : 'quick';
 
   const heading = useRef<HTMLHeadingElement>(null);
-  const previous = useRef(step);
+  const previous = useRef(view);
   useEffect(() => {
-    if (previous.current !== step) heading.current?.focus();
-    previous.current = step;
-  }, [step]);
+    if (previous.current !== view) heading.current?.focus();
+    previous.current = view;
+  }, [view]);
 
   const query = {
     serviceId: service?.id ?? '',
     ...(professional && { professionalId: professional.id }),
   };
 
-  const create = useMutation({
-    mutationFn: () =>
-      api.appointments.create({
-        serviceId: service!.id,
-        professionalId: professional?.id ?? null,
-        startsAt: time!,
-      }),
-    onSuccess: (appointment) => {
-      queryClient.setQueryData(['appointment', appointment.id], appointment);
-      void queryClient.invalidateQueries({ queryKey: ['appointments'] });
-      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      params.setParams({ confirmada: appointment.id }, { replace: true });
+  const book = useMutation({
+    /** Sin sesión, primero crea la cuenta; así basta un botón. */
+    mutationFn: async (account: RegisterInput | null) => {
+      let auth: AuthResponse | null = null;
+      if (account) auth = await api.auth.register(account);
+      try {
+        const appointment = await api.appointments.create({
+          serviceId: service!.id,
+          professionalId: professional?.id ?? null,
+          startsAt: time!,
+        });
+        return { auth, appointment, error: null };
+      } catch (error) {
+        return { auth, appointment: null, error };
+      }
     },
-    onError: (error) => {
-      if (!(error instanceof ApiError) || error.code !== 'SLOT_TAKEN') return;
-      setSlotTaken(error.message);
+    onSuccess: ({ auth, appointment, error }) => {
+      // Vacía la caché y vuelve a montar esta pantalla: el resultado se deja en la URL.
+      if (auth) signIn(auth);
+      if (appointment) {
+        queryClient.setQueryData(['appointment', appointment.id], appointment);
+        void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+        void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+        params.setParams({ confirmada: appointment.id }, { replace: true });
+        return;
+      }
       void queryClient.invalidateQueries({ queryKey: ['availability'] });
-      params.update({ time: null }, true);
+      if (error instanceof ApiError && error.code === 'SLOT_TAKEN')
+        params.update({ time: null, notice: 'ocupada' }, true);
+      else if (auth) params.update({ notice: 'cuenta-creada' }, true);
     },
   });
-  const otherError =
-    create.error && !(create.error instanceof ApiError && create.error.code === 'SLOT_TAKEN');
-  const goTo = (target: number) => {
-    create.reset();
-    params.update({ step: String(target) });
-  };
+  const failure = book.error ?? book.data?.error;
+  const emailTaken = failure instanceof ApiError && failure.code === 'EMAIL_TAKEN';
+
+  const title = {
+    service: '¿Qué necesitas?',
+    quick: '¿Cuándo quieres venir?',
+    day: 'Elige el día',
+    hour: 'Elige la hora',
+    confirm: user ? '¿Está todo bien?' : 'Ya casi está',
+  }[view];
+  const back = {
+    service: {},
+    quick: { service: null },
+    day: { otherDays: null, professional: null },
+    hour: { date: null },
+    confirm: { time: null },
+  }[view];
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Reservar cita</h1>
-      <div className="mt-4 mb-6">
-        <p className="text-muted-foreground">
-          Paso {step} de {STEPS.length}: {STEPS[step - 1]}
-        </p>
-        <div aria-hidden className="mt-2 grid grid-cols-6 gap-1">
-          {STEPS.map((label, i) => (
-            <span
-              key={label}
-              className={cn('h-1 rounded-sm', i < step ? 'bg-primary' : 'bg-border')}
-            />
-          ))}
-        </div>
-      </div>
+    <div className="mx-auto max-w-xl">
+      {view !== 'service' && (
+        <Button
+          variant="ghost"
+          className={cn(tall, 'mb-2 -ml-3')}
+          onClick={() => {
+            book.reset();
+            params.update(back);
+          }}
+        >
+          <ChevronLeft aria-hidden />
+          Volver
+        </Button>
+      )}
+      <p className="text-muted-foreground">Paso {STEP[view]} de 3</p>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="mb-6 text-3xl font-semibold tracking-tight outline-none md:text-4xl"
+      >
+        {title}
+      </h1>
 
-      {service && step > 1 && (
-        <Summary
-          clinic={clinic}
-          service={service}
-          date={date}
-          time={time}
-          onEdit={goTo}
-          professionalName={
-            professional ? fullName(professional) : professionalChosen ? 'Primero disponible' : null
+      {params.notice === 'ocupada' && view !== 'confirm' && (
+        <div className="mb-6">
+          <Notice tone="warning">
+            Esa hora acaba de ocuparla otra persona. Elige otra, por favor.
+          </Notice>
+        </div>
+      )}
+
+      {view === 'service' && (
+        <ServiceStep
+          services={services}
+          onSelect={(id) =>
+            params.update({ service: id, professional: null, date: null, time: null })
           }
         />
       )}
 
-      <section aria-labelledby="step-heading" className="mt-6">
-        {step > 1 && (
-          <Button variant="ghost" className={cn(tall, '-ml-3 mb-1')} onClick={() => goTo(step - 1)}>
-            <ChevronLeft aria-hidden />
-            Atrás
-          </Button>
-        )}
-        <h2
-          id="step-heading"
-          ref={heading}
-          tabIndex={-1}
-          className="mb-4 text-xl font-semibold outline-none"
-        >
-          {HEADINGS[step - 1]}
-        </h2>
+      {view === 'quick' && service && (
+        <QuickStep
+          clinic={clinic}
+          serviceId={service.id}
+          onSelect={(slot) => params.update({ time: slot.startsAt })}
+          onOtherDays={() => params.update({ otherDays: '1' })}
+        />
+      )}
 
-        {step === 4 && slotTaken && (
-          <div className="mb-4">
-            <Notice tone="warning">
-              {slotTaken} Hemos actualizado los huecos: elige otra hora. El resto de tu reserva
-              sigue igual.
-            </Notice>
-          </div>
-        )}
-
-        {step === 1 && (
-          <ServiceStep
-            services={services}
-            selected={service?.id ?? null}
-            onSelect={(id) =>
-              params.update({
-                service: id,
-                ...(id !== service?.id && { professional: null, date: null, time: null }),
-              })
-            }
-          />
-        )}
-        {step === 2 && (
-          <ProfessionalStep
-            professionals={eligible}
-            selected={professionalChosen}
-            onSelect={(id) =>
-              params.update({ professional: id, ...(id !== professionalChosen && { time: null }) })
-            }
-          />
-        )}
-        {step === 3 && (
+      {view === 'day' && (
+        <>
+          {eligible.length > 1 && (
+            <div className="mb-6 max-w-md">
+              <label htmlFor="professional" className="mb-1.5 block font-medium">
+                ¿Con quién?
+              </label>
+              <select
+                id="professional"
+                value={professional?.id ?? ''}
+                onChange={(e) => params.update({ professional: e.target.value || null }, true)}
+                className={cn(
+                  tall,
+                  'w-full rounded-md border border-input bg-card px-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+                )}
+              >
+                <option value="">Me da igual</option>
+                {eligible.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {fullName(p)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <DatePicker
             clinic={clinic}
             query={query}
-            selected={date}
-            onSelect={(d) => params.update({ date: d, ...(d !== date && { time: null }) })}
+            selected={null}
+            onSelect={(d) => params.update({ date: d })}
           />
-        )}
-        {step === 4 && date && (
+        </>
+      )}
+
+      {view === 'hour' && date && (
+        <>
+          <p className="mb-4 text-xl font-semibold">{longDate(date)}</p>
           <TimePicker
             clinic={clinic}
             query={query}
             date={date}
-            selected={time}
-            onSelect={(slot) => {
-              setSlotTaken(null);
-              create.reset();
-              params.update({ time: slot.startsAt });
-            }}
+            selected={null}
+            onSelect={(slot) => params.update({ time: slot.startsAt })}
           />
-        )}
-        {step === 5 && <DetailsStep user={user} onContinue={() => goTo(6)} />}
-        {step === 6 && service && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              create.mutate();
-            }}
-          >
-            <p className="mb-4">
-              Pagarás {formatPrice(service.priceCents)} en la clínica. Puedes cancelar la cita
-              online hasta {clinic.cancellationNoticeHours} horas antes.
-            </p>
-            {service.preparation && (
+        </>
+      )}
+
+      {view === 'confirm' && service && time && (
+        <>
+          <Summary
+            clinic={clinic}
+            service={service}
+            time={time}
+            professionalName={professional && fullName(professional)}
+          />
+          {user ? (
+            <form
+              className="mt-6 space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                book.mutate(null);
+              }}
+            >
+              {params.notice === 'cuenta-creada' && !failure && (
+                <Notice tone="warning">
+                  Tu cuenta ya está creada, pero falta guardar la cita. Pulsa «Confirmar cita».
+                </Notice>
+              )}
+              {!!failure && <Notice>{errorMessage(failure)}</Notice>}
+              <SubmitButton pending={book.isPending} className="h-14 w-full text-xl">
+                Confirmar cita
+              </SubmitButton>
+            </form>
+          ) : (
+            <section aria-labelledby="account-heading" className="mt-8">
+              <h2 id="account-heading" className="text-2xl font-semibold">
+                Tus datos
+              </h2>
               <p className="mb-4">
-                <strong>Antes de venir:</strong> {service.preparation}
+                ¿Ya has reservado aquí antes?{' '}
+                <Link to="/entrar" state={{ from: pathname + search }} className={textLink}>
+                  Entra con tu cuenta
+                </Link>
               </p>
-            )}
-            {otherError && (
-              <div className="mb-4">
-                <Notice>{errorMessage(create.error)}</Notice>
-              </div>
-            )}
-            <SubmitButton pending={create.isPending} className="w-full sm:w-auto">
-              Confirmar cita
-            </SubmitButton>
-          </form>
-        )}
-      </section>
+              <RegisterForm
+                submitLabel="Confirmar cita"
+                pending={book.isPending}
+                onSubmit={(data) => book.mutate(data)}
+              >
+                {!!failure && (
+                  <Notice>
+                    {errorMessage(failure)}
+                    {emailTaken && '. Pulsa «Entra con tu cuenta», al principio de tus datos.'}
+                  </Notice>
+                )}
+              </RegisterForm>
+            </section>
+          )}
+        </>
+      )}
+
+      <p className="mt-10 border-t pt-6">
+        ¿Prefieres pedirla por teléfono?{' '}
+        <a href={`tel:${clinic.phone.replace(/\s/g, '')}`} className={cn(textLink, 'gap-2')}>
+          <Phone className="size-5" aria-hidden />
+          {clinic.phone}
+        </a>
+      </p>
     </div>
   );
 }

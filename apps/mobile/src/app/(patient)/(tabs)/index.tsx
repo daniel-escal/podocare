@@ -1,10 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { formatDuration, formatPrice, formatShortDate, fullName } from '@podocare/contracts';
+import { fullName } from '@podocare/contracts';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Highlight } from '@/components/Highlight';
-import { Group, Row, Section } from '@/components/List';
 import { Screen } from '@/components/Screen';
 import { Empty, Query } from '@/components/States';
 import { Text } from '@/components/Text';
@@ -15,7 +14,6 @@ import {
   useClinic,
   useMyAppointments,
   useNotifications,
-  useServices,
   useTimezone,
 } from '@/lib/queries';
 import { useUser } from '@/lib/session';
@@ -24,12 +22,10 @@ export default function Home() {
   const user = useUser();
   const tz = useTimezone();
   const clinic = useClinic();
-  const services = useServices();
   const appointments = useMyAppointments();
   const notifications = useNotifications();
   const unread = notifications.data?.unread ?? 0;
-  const refresh = () =>
-    Promise.all([clinic, services, appointments, notifications].map((q) => q.refetch()));
+  const refresh = () => Promise.all([clinic, appointments, notifications].map((q) => q.refetch()));
 
   return (
     <Screen safeTop onRefresh={refresh}>
@@ -69,10 +65,7 @@ export default function Home() {
                   onPress={() => router.push(`/appointment/${next.id}`)}
                 />
               ) : (
-                <Empty
-                  title="No tienes citas pendientes"
-                  message="Elige servicio, día y hora en un minuto."
-                />
+                <Empty title="No tienes citas pendientes" message="Pide una en tres pasos." />
               )}
               <Button label="Reservar cita" icon="add" onPress={() => router.navigate('/book')} />
             </View>
@@ -80,46 +73,7 @@ export default function Home() {
         }}
       </Query>
 
-      <Section title="Servicios">
-        <Query query={services}>
-          {(items) => (
-            <Group>
-              {items.map((s) => (
-                <Row
-                  key={s.id}
-                  title={s.name}
-                  subtitle={formatDuration(s.durationMinutes)}
-                  value={formatPrice(s.priceCents)}
-                  onPress={() =>
-                    router.navigate({ pathname: '/book', params: { serviceId: s.id } })
-                  }
-                />
-              ))}
-            </Group>
-          )}
-        </Query>
-      </Section>
-
       <Query query={clinic}>{(data) => <ClinicInfo clinic={data} />}</Query>
-
-      {!!notifications.data?.items.length && (
-        <Section title="Actividad reciente">
-          <Group>
-            {notifications.data.items.slice(0, 3).map((n) => (
-              <Row
-                key={n.id}
-                title={n.title}
-                subtitle={formatShortDate(n.createdAt, tz)}
-                onPress={() =>
-                  n.appointmentId
-                    ? router.push(`/appointment/${n.appointmentId}`)
-                    : router.push('/notifications')
-                }
-              />
-            ))}
-          </Group>
-        </Section>
-      )}
     </Screen>
   );
 }

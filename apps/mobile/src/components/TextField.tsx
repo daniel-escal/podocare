@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState, type ComponentRef, type Ref } from 'react';
+import { use, useState, type ComponentRef, type Ref } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { Text } from './Text';
+import { LargeText, Text } from './Text';
 import { color, radius, space, TOUCH } from './theme';
 
 type InputProps = TextInputProps & {
@@ -13,6 +13,7 @@ type InputProps = TextInputProps & {
 };
 
 export function Input({ label, error, hint, secureTextEntry, style, ref, ...props }: InputProps) {
+  const large = use(LargeText);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   return (
@@ -33,7 +34,7 @@ export function Input({ label, error, hint, secureTextEntry, style, ref, ...prop
             setFocused(false);
             props.onBlur?.(e);
           }}
-          style={[styles.input, props.multiline && styles.multiline, style]}
+          style={[styles.input, large && styles.large, props.multiline && styles.multiline, style]}
         />
         {secureTextEntry && (
           <Pressable
@@ -110,6 +111,7 @@ const styles = StyleSheet.create({
     color: color.text,
     outlineWidth: 0,
   },
+  large: { fontSize: 18, minHeight: TOUCH + 8 },
   multiline: { minHeight: 88, paddingVertical: space.md, textAlignVertical: 'top' },
   eye: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
 });

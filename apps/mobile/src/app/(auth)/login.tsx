@@ -53,6 +53,7 @@ export default function Login() {
         variant="link"
         onPress={() => router.push('/forgot-password')}
       />
+      <Button label="Crear cuenta" variant="link" onPress={() => router.push('/register')} />
     </AuthScreen>
   );
 }

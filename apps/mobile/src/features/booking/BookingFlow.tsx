@@ -1,166 +1,264 @@
 import {
-  formatDuration,
   formatPrice,
-  formatTime,
   fullName,
+  spokenTime,
+  suggestSlots,
+  toLocalDate,
   type Appointment,
-  type AvailabilitySlot,
+  type AuthResponse,
+  type RegisterInput,
 } from '@podocare/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Platform, type ScrollView, View } from 'react-native';
 import { Button } from '@/components/Button';
-import { Facts, Group, Row } from '@/components/List';
+import { Group, Row } from '@/components/List';
 import { Screen } from '@/components/Screen';
 import { Empty, ErrorState, Notice, Query, Skeleton } from '@/components/States';
 import { Text } from '@/components/Text';
 import { space } from '@/components/theme';
+import { RegisterForm } from '@/features/auth/RegisterForm';
 import { api, errorMessage, hasCode } from '@/lib/api';
 import { longDate } from '@/lib/dates';
 import { successHaptic } from '@/lib/haptics';
+import { callPhone } from '@/lib/links';
 import { useClinic, useInvalidateAppointments, useProfessionals, useServices } from '@/lib/queries';
+import { useSession } from '@/lib/session';
+import { BookingSummary } from './BookingSummary';
 import { Calendar } from './Calendar';
-import { DetailsStep } from './DetailsStep';
-import { Progress, STEPS } from './Progress';
+import { ChoiceCard } from './ChoiceCard';
+import { setHandoff, type Draft } from './handoff';
+import { Progress } from './Progress';
 import { TimeSlots } from './TimeSlots';
 import { useAvailability } from './useAvailability';
 
-interface Choice {
-  serviceId?: string;
-  /** undefined: primero disponible. */
-  professionalId?: string;
+interface Choice extends Draft {
+  /** Ha pedido ver el calendario en lugar de las citas propuestas. */
+  otherDays?: boolean;
   date?: string;
-  slot?: AvailabilitySlot;
 }
-const TITLES = [
-  '¿Qué necesitas?',
-  '¿Con quién?',
-  'Elige el día',
-  'Elige la hora',
-  'Confirma tus datos',
-  'Revisa tu cita',
-];
-const SLOT_TAKEN =
-  'Alguien acaba de reservar ese hueco. Elige otra hora: el resto de tu reserva se mantiene.';
+type Question = 'service' | 'quick' | 'day' | 'hour' | 'confirm';
+const STEP: Record<Question, number> = { service: 1, quick: 2, day: 2, hour: 2, confirm: 3 };
 
 interface Props {
-  initialServiceId?: string;
-  onInitialServiceUsed?: () => void;
-  onBooked: (appointment: Appointment) => void;
+  /** Reserva ya empezada en otra pantalla. */
+  initial?: Draft;
+  onInitialUsed?: () => void;
+  onBooked?: (appointment: Appointment) => void;
+  /** Sin sesión: salir de la reserva y entrar con una cuenta que ya existe. */
+  onExit?: () => void;
+  onLogin?: (draft: Draft) => void;
   safeTop?: boolean;
 }
 
-export function BookingFlow({ initialServiceId, onInitialServiceUsed, onBooked, safeTop }: Props) {
-  const [step, setStep] = useState(0);
+/** Una sola pregunta por pantalla: qué, cuándo y confirmar. */
+export function BookingFlow({ initial, onInitialUsed, onBooked, onExit, onLogin, safeTop }: Props) {
+  const { user, signIn } = useSession();
   const [choice, setChoice] = useState<Choice>({});
-  const [taken, setTaken] = useState(false);
+  const [choosingWho, setChoosingWho] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const clinic = useClinic();
   const services = useServices();
   const professionals = useProfessionals();
-  const availability = useAvailability({
-    serviceId: choice.serviceId,
-    professionalId: choice.professionalId,
-  });
+  const availability = useAvailability(choice);
   const invalidate = useInvalidateAppointments();
-
-  const service = services.data?.find((s) => s.id === choice.serviceId);
-  const professional = professionals.data?.find((p) => p.id === choice.professionalId);
-  const professionalName = professional ? fullName(professional) : 'Primero disponible';
   const { timezone } = availability;
 
-  const goTo = useCallback((next: number) => {
-    setStep(next);
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }, []);
+  const service = services.data?.find((s) => s.id === choice.serviceId);
+  const eligible = (professionals.data ?? []).filter((p) =>
+    service?.professionalIds.includes(p.id),
+  );
+  const professional = eligible.find((p) => p.id === choice.professionalId);
+  const view: Question = !choice.serviceId
+    ? 'service'
+    : choice.startsAt
+      ? 'confirm'
+      : choice.date
+        ? 'hour'
+        : choice.otherDays
+          ? 'day'
+          : 'quick';
+  const update = (changes: Choice) => setChoice((c) => ({ ...c, notice: undefined, ...changes }));
 
-  // Un servicio elegido fuera (desde Inicio) reinicia la reserva en el paso 2.
-  const [seenServiceId, setSeenServiceId] = useState<string>();
-  if (initialServiceId !== seenServiceId) {
-    setSeenServiceId(initialServiceId);
-    if (initialServiceId) {
-      setChoice({ serviceId: initialServiceId });
-      setStep(1);
-    }
+  const [seen, setSeen] = useState<Draft>();
+  if (initial !== seen) {
+    setSeen(initial);
+    if (initial) setChoice(initial);
   }
   useEffect(() => {
-    if (initialServiceId) onInitialServiceUsed?.();
-  }, [initialServiceId, onInitialServiceUsed]);
+    if (initial) onInitialUsed?.();
+  }, [initial, onInitialUsed]);
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [view]);
 
-  // El botón atrás de Android retrocede un paso antes de salir de la pestaña.
+  const booking = useMutation({
+    /** Sin sesión, primero crea la cuenta; así basta un botón. */
+    mutationFn: async (account: RegisterInput | null) => {
+      let auth: AuthResponse | null = null;
+      if (account) auth = await api.auth.register(account);
+      try {
+        const appointment = await api.appointments.create({
+          serviceId: choice.serviceId ?? '',
+          professionalId: choice.professionalId ?? null,
+          startsAt: choice.startsAt ?? '',
+        });
+        return { auth, appointment, error: null };
+      } catch (error) {
+        return { auth, appointment: null, error };
+      }
+    },
+    onSuccess: ({ auth, appointment, error }) => {
+      const taken = hasCode(error, 'SLOT_TAKEN');
+      if (appointment) successHaptic();
+      if (auth) {
+        // Al entrar, esta pantalla desaparece: se sigue desde las del paciente.
+        const { serviceId, professionalId, startsAt } = choice;
+        setHandoff(
+          appointment
+            ? { booked: appointment.id }
+            : {
+                draft: taken
+                  ? { serviceId, professionalId, notice: 'taken' }
+                  : { serviceId, professionalId, startsAt, notice: 'account' },
+              },
+        );
+        signIn(auth);
+        return;
+      }
+      if (appointment) {
+        setChoice({});
+        onBooked?.(appointment);
+      } else if (taken) update({ startsAt: undefined, notice: 'taken' });
+      if (appointment || taken) void invalidate();
+    },
+  });
+  const failure = booking.error ?? booking.data?.error;
+
+  const { reset } = booking;
+  const back = useCallback(() => {
+    reset();
+    setChoosingWho(false);
+    setChoice((c) => {
+      const next = { ...c, notice: undefined };
+      if (view === 'confirm') return { ...next, startsAt: undefined };
+      if (view === 'hour') return { ...next, date: undefined };
+      if (view === 'day') return { serviceId: c.serviceId };
+      return {};
+    });
+  }, [view, reset]);
+
+  // El botón atrás de Android retrocede un paso antes de salir.
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') return;
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (step === 0) return false;
-        goTo(step - 1);
+        if (view === 'service') return false;
+        back();
         return true;
       });
       return () => sub.remove();
-    }, [step, goTo]),
+    }, [view, back]),
   );
 
-  const booking = useMutation({
-    mutationFn: () =>
-      api.appointments.create({
-        serviceId: choice.serviceId ?? '',
-        professionalId: choice.professionalId ?? null,
-        startsAt: choice.slot?.startsAt ?? '',
-      }),
-    onSuccess: (appointment) => {
-      successHaptic();
-      void invalidate();
-      setChoice({});
-      goTo(0);
-      onBooked(appointment);
-    },
-    onError: (e) => {
-      if (!hasCode(e, 'SLOT_TAKEN')) return;
-      setTaken(true);
-      setChoice((c) => ({ ...c, slot: undefined }));
-      goTo(3);
-      void invalidate();
-    },
-  });
+  const title = {
+    service: '¿Qué necesitas?',
+    quick: '¿Cuándo quieres venir?',
+    day: 'Elige el día',
+    hour: 'Elige la hora',
+    confirm: user ? '¿Está todo bien?' : 'Ya casi está',
+  }[view];
 
-  const summary = [
-    service &&
-      `${service.name} · ${formatDuration(service.durationMinutes)} · ${formatPrice(service.priceCents)}`,
-    step > 1 && professionalName,
-    step > 2 &&
-      choice.date &&
-      `${longDate(choice.date)}${choice.slot && step > 3 ? ` a las ${formatTime(choice.slot.startsAt, timezone)}` : ''}`,
-    service && clinic.data?.name,
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  const daySlots = (choice.date && availability.slots.get(choice.date)) || [];
-  const calendarBody = () => {
+  const whenBody = () => {
     if (availability.error)
       return <ErrorState error={availability.error} onRetry={() => void availability.refetch()} />;
-    if (availability.isPending) return <Skeleton rows={1} height={320} />;
-    const first = [...availability.slots.keys()].sort()[0];
-    if (!first)
+    if (availability.isPending) return <Skeleton height={88} />;
+
+    if (view === 'hour' && choice.date) {
+      const slots = availability.slots.get(choice.date) ?? [];
       return (
-        <Empty
-          title="No hay huecos disponibles"
-          message="Prueba con otro profesional o llama a la clínica."
-        />
+        <>
+          <Text variant="heading">{longDate(choice.date)}</Text>
+          {slots.length ? (
+            <TimeSlots
+              slots={slots}
+              timezone={timezone}
+              onSelect={(slot) => update({ startsAt: slot.startsAt })}
+            />
+          ) : (
+            <Empty title="No quedan horas ese día" message="Pulsa «Volver» y elige otro." />
+          )}
+        </>
+      );
+    }
+
+    const days = [...availability.slots.keys()].sort();
+    const first = days[0];
+    if (view === 'quick')
+      return (
+        <>
+          {suggestSlots(
+            days.map((date) => ({ date, slots: availability.slots.get(date) ?? [] })),
+            timezone,
+          ).map((slot) => (
+            <ChoiceCard
+              key={slot.startsAt}
+              title={longDate(toLocalDate(slot.startsAt, timezone))}
+              detail={spokenTime(slot.startsAt, timezone)}
+              onPress={() => update({ startsAt: slot.startsAt })}
+            />
+          ))}
+          {first ? (
+            <Button
+              label="Ver otros días y horas"
+              variant="secondary"
+              onPress={() => update({ otherDays: true })}
+            />
+          ) : (
+            <Empty title="No quedan citas libres" message="Llámanos y te buscamos un hueco." />
+          )}
+        </>
       );
     return (
-      <Calendar
-        available={(d) => availability.slots.has(d)}
-        selected={choice.date}
-        initial={first}
-        min={availability.today}
-        max={availability.lastDate}
-        onSelect={(date) => {
-          setChoice((c) => ({ ...c, date, slot: c.date === date ? c.slot : undefined }));
-          goTo(3);
-        }}
-      />
+      <>
+        {eligible.length > 1 && (
+          <Group>
+            <Row
+              title="¿Con quién?"
+              value={professional ? fullName(professional) : 'Me da igual'}
+              onPress={() => setChoosingWho((open) => !open)}
+            />
+            {choosingWho &&
+              [undefined, ...eligible].map((p) => (
+                <Row
+                  key={p?.id ?? 'any'}
+                  title={p ? fullName(p) : 'Me da igual'}
+                  selected={p?.id === professional?.id}
+                  onPress={() => {
+                    setChoosingWho(false);
+                    update({ professionalId: p?.id });
+                  }}
+                />
+              ))}
+          </Group>
+        )}
+        {first ? (
+          <>
+            <Calendar
+              key={choice.professionalId ?? 'any'}
+              available={(d) => availability.slots.has(d)}
+              initial={first}
+              min={availability.today}
+              max={availability.lastDate}
+              onSelect={(date) => update({ date })}
+            />
+            <Text variant="small" tone="muted">
+              Toca un día de color: son los que tienen horas libres.
+            </Text>
+          </>
+        ) : (
+          <Empty title="No quedan citas libres" message="Prueba con otra persona o llámanos." />
+        )}
+      </>
     );
   };
 
@@ -170,138 +268,97 @@ export function BookingFlow({ initialServiceId, onInitialServiceUsed, onBooked, 
       scrollRef={scroll}
       onRefresh={() => Promise.all([services.refetch(), availability.refetch()])}
       footer={
-        step === 5 ? (
+        view === 'confirm' && user ? (
           <Button
             label="Confirmar cita"
             busy={booking.isPending}
-            onPress={() => booking.mutate()}
+            onPress={() => booking.mutate(null)}
           />
         ) : undefined
       }
     >
-      <Progress step={step} onBack={() => goTo(step - 1)} summary={summary} />
+      <Progress step={STEP[view]} title={title} onBack={view === 'service' ? onExit : back} />
       <View style={{ gap: space.md }}>
-        <Text variant="title" accessibilityLabel={`${TITLES[step]} ${STEPS[step]}`}>
-          {TITLES[step]}
-        </Text>
+        {choice.notice === 'taken' && (
+          <Notice tone="warning">
+            Esa hora acaba de ocuparla otra persona. Elige otra, por favor.
+          </Notice>
+        )}
 
-        {step === 0 && (
+        {view === 'service' && (
           <Query query={services} rows={4}>
-            {(items) => (
-              <Group>
-                {items.map((s) => (
-                  <Row
-                    key={s.id}
-                    title={s.name}
-                    subtitle={`${formatDuration(s.durationMinutes)}. ${s.description}`}
-                    value={formatPrice(s.priceCents)}
-                    selected={s.id === choice.serviceId}
+            {(items) =>
+              items.map((s) => (
+                <ChoiceCard
+                  key={s.id}
+                  title={s.name}
+                  detail={s.description}
+                  note={formatPrice(s.priceCents)}
+                  onPress={() => update({ serviceId: s.id })}
+                />
+              ))
+            }
+          </Query>
+        )}
+
+        {(view === 'quick' || view === 'day' || view === 'hour') && whenBody()}
+
+        {view === 'confirm' &&
+          (service && clinic.data && choice.startsAt ? (
+            <>
+              <BookingSummary
+                clinic={clinic.data}
+                service={service}
+                startsAt={choice.startsAt}
+                professionalName={professional && fullName(professional)}
+              />
+              {choice.notice === 'account' && !failure && (
+                <Notice tone="warning">
+                  Tu cuenta ya está creada, pero falta guardar la cita. Pulsa «Confirmar cita».
+                </Notice>
+              )}
+              {user && !!failure && <Notice tone="danger">{errorMessage(failure)}</Notice>}
+              {!user && (
+                <>
+                  <Text variant="heading" style={{ marginTop: space.lg }}>
+                    Tus datos
+                  </Text>
+                  <Button
+                    label="Ya tengo cuenta"
+                    variant="secondary"
                     onPress={() => {
-                      setChoice((c) => (c.serviceId === s.id ? c : { serviceId: s.id }));
-                      goTo(1);
+                      const { serviceId, professionalId, startsAt } = choice;
+                      onLogin?.({ serviceId, professionalId, startsAt });
                     }}
                   />
-                ))}
-              </Group>
-            )}
-          </Query>
-        )}
-
-        {step === 1 && (
-          <Query query={professionals}>
-            {(items) => {
-              const pick = (professionalId?: string) => {
-                setChoice((c) =>
-                  c.professionalId === professionalId
-                    ? c
-                    : { serviceId: c.serviceId, professionalId },
-                );
-                goTo(2);
-              };
-              return (
-                <Group>
-                  <Row
-                    title="Primero disponible"
-                    subtitle="Verás más huecos"
-                    selected={!choice.professionalId}
-                    onPress={() => pick()}
-                  />
-                  {items
-                    .filter((p) => service?.professionalIds.includes(p.id))
-                    .map((p) => (
-                      <Row
-                        key={p.id}
-                        title={fullName(p)}
-                        subtitle={p.title}
-                        selected={p.id === choice.professionalId}
-                        onPress={() => pick(p.id)}
-                      />
-                    ))}
-                </Group>
-              );
-            }}
-          </Query>
-        )}
-
-        {step === 2 && (
-          <>
-            {calendarBody()}
-            <Text variant="small" tone="muted">
-              Los días resaltados tienen huecos libres.
-            </Text>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            {taken && <Notice tone="warning">{SLOT_TAKEN}</Notice>}
-            {availability.isPending ? (
-              <Skeleton />
-            ) : daySlots.length ? (
-              <TimeSlots
-                slots={daySlots}
-                timezone={timezone}
-                selected={choice.slot?.startsAt}
-                onSelect={(slot) => {
-                  setTaken(false);
-                  setChoice((c) => ({ ...c, slot }));
-                  goTo(4);
-                }}
-              />
-            ) : (
-              <Empty title="No quedan huecos ese día">
-                <Button label="Elegir otra fecha" variant="secondary" onPress={() => goTo(2)} />
-              </Empty>
-            )}
-          </>
-        )}
-
-        {step === 4 && <DetailsStep onDone={() => goTo(5)} />}
-
-        {step === 5 && service && choice.date && choice.slot && (
-          <>
-            {booking.error && <Notice tone="danger">{errorMessage(booking.error)}</Notice>}
-            <Facts
-              items={[
-                ['Servicio', service.name],
-                [
-                  'Fecha',
-                  `${longDate(choice.date)} a las ${formatTime(choice.slot.startsAt, timezone)}`,
-                ],
-                ['Profesional', professionalName],
-                ['Duración', formatDuration(service.durationMinutes)],
-                ['Precio', `${formatPrice(service.priceCents)}, se paga en la clínica`],
-                [
-                  'Clínica',
-                  clinic.data
-                    ? `${clinic.data.name}, ${clinic.data.address}, ${clinic.data.city}`
-                    : '',
-                ],
-              ]}
-            />
-          </>
-        )}
+                  <RegisterForm
+                    submitLabel="Confirmar cita"
+                    busy={booking.isPending}
+                    onSubmit={(account) => booking.mutate(account)}
+                  >
+                    {!!failure && (
+                      <Notice tone="danger">
+                        {hasCode(failure, 'EMAIL_TAKEN')
+                          ? 'Ese correo ya tiene cuenta. Pulsa «Ya tengo cuenta», al principio de tus datos.'
+                          : errorMessage(failure)}
+                      </Notice>
+                    )}
+                  </RegisterForm>
+                </>
+              )}
+            </>
+          ) : (
+            <Skeleton />
+          ))}
       </View>
+      {clinic.data && (
+        <Button
+          label={`Prefiero llamar: ${clinic.data.phone}`}
+          icon="call-outline"
+          variant="link"
+          onPress={() => callPhone(clinic.data.phone)}
+        />
+      )}
     </Screen>
   );
 }

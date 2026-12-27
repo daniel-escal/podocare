@@ -1,31 +1,30 @@
-import { formatDuration, formatPrice, type Professional, type Service } from '@podocare/contracts';
+import {
+  formatPrice,
+  spokenTime,
+  suggestSlots,
+  toLocalDate,
+  type AvailabilitySlot,
+  type PublicClinic,
+  type Service,
+} from '@podocare/contracts';
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ANY_PROFESSIONAL } from './useBookingParams';
+import { addDays, longDate } from '../dates';
+import { bookingWindow, useAvailability } from '../queries';
+import { ErrorState, ListSkeleton, tall } from '../ui';
 
-function Choice({
-  selected,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
+function Choice({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <li>
       <button
         type="button"
-        aria-pressed={selected}
         onClick={onClick}
-        className={cn(
-          'flex min-h-16 w-full items-center gap-3 rounded-md border bg-card px-4 py-3 text-left outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring',
-          selected && 'border-primary bg-accent',
-        )}
+        className="flex min-h-20 w-full items-center gap-4 rounded-md border border-input bg-card px-5 py-4 text-left outline-none hover:border-primary hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <span className="min-w-0 flex-1">{children}</span>
-        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        <ChevronRight className="size-7 shrink-0 text-primary" aria-hidden />
       </button>
     </li>
   );
@@ -33,52 +32,68 @@ function Choice({
 
 export function ServiceStep({
   services,
-  selected,
   onSelect,
 }: {
   services: Service[];
-  selected: string | null;
   onSelect: (id: string) => void;
 }) {
   if (!services.length)
     return <p>Ahora mismo no hay servicios que reservar online. Llámanos para pedir cita.</p>;
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-3">
       {services.map((s) => (
-        <Choice key={s.id} selected={s.id === selected} onClick={() => onSelect(s.id)}>
-          <span className="block font-semibold">{s.name}</span>
-          <span className="block text-muted-foreground tabular-nums">
-            {formatDuration(s.durationMinutes)} · {formatPrice(s.priceCents)}
-          </span>
+        <Choice key={s.id} onClick={() => onSelect(s.id)}>
+          <span className="block text-xl font-semibold">{s.name}</span>
+          {s.description && <span className="block">{s.description}</span>}
+          <span className="block font-medium tabular-nums">{formatPrice(s.priceCents)}</span>
         </Choice>
       ))}
     </ul>
   );
 }
 
-export function ProfessionalStep({
-  professionals,
-  selected,
+export function QuickStep({
+  clinic,
+  serviceId,
   onSelect,
+  onOtherDays,
 }: {
-  professionals: Professional[];
-  selected: string | null;
-  onSelect: (id: string) => void;
+  clinic: PublicClinic;
+  serviceId: string;
+  onSelect: (slot: AvailabilitySlot) => void;
+  onOtherDays: () => void;
 }) {
+  const { today } = bookingWindow(clinic);
+  const availability = useAvailability(clinic, { serviceId }, today, addDays(today, 21));
+  if (availability.isError)
+    return <ErrorState error={availability.error} onRetry={() => void availability.refetch()} />;
+  if (!availability.data || availability.isPlaceholderData) return <ListSkeleton />;
+  const slots = suggestSlots(availability.data.days, clinic.timezone);
   return (
-    <ul className="space-y-2">
-      <Choice selected={selected === ANY_PROFESSIONAL} onClick={() => onSelect(ANY_PROFESSIONAL)}>
-        <span className="block font-semibold">Primero disponible</span>
-        <span className="block text-muted-foreground">Te mostramos todos los huecos.</span>
-      </Choice>
-      {professionals.map((p) => (
-        <Choice key={p.id} selected={p.id === selected} onClick={() => onSelect(p.id)}>
-          <span className="block font-semibold">
-            {p.firstName} {p.lastName}
-          </span>
-          <span className="block text-muted-foreground">{p.title}</span>
-        </Choice>
-      ))}
-    </ul>
+    <>
+      {slots.length > 0 ? (
+        <ul className="space-y-3">
+          {slots.map((slot) => (
+            <Choice key={slot.startsAt} onClick={() => onSelect(slot)}>
+              <span className="block text-xl font-semibold">
+                {longDate(toLocalDate(slot.startsAt, clinic.timezone))}
+              </span>
+              <span className="block text-xl tabular-nums">
+                {spokenTime(slot.startsAt, clinic.timezone)}
+              </span>
+            </Choice>
+          ))}
+        </ul>
+      ) : (
+        <p role="status">No quedan citas en las próximas tres semanas.</p>
+      )}
+      <Button
+        variant="outline"
+        className={cn(tall, 'mt-6 w-full border-input bg-card')}
+        onClick={onOtherDays}
+      >
+        Ver otros días y horas
+      </Button>
+    </>
   );
 }

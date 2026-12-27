@@ -13,7 +13,7 @@ test('una reserva hecha en la web se ve y se cancela en el móvil, y el panel lo
   await signIn(page, 'paciente', /mis-citas/);
   await page.goto('/');
   await page.getByRole('link', { name: /Estudio biomecánico/ }).click();
-  await page.getByRole('button', { name: /Álvaro Ferrer/ }).click();
+  await page.getByRole('button', { name: 'Ver otros días y horas' }).click();
   await page.getByRole('button', { name: /mes siguiente/i }).click();
   await page
     .getByRole('button', { name: /, con huecos$/ })
@@ -23,7 +23,6 @@ test('una reserva hecha en la web se ve y se cancela en el móvil, y el panel lo
     .getByRole('button', { name: /^\d{2}:\d{2}$/ })
     .first()
     .click();
-  await page.getByRole('button', { name: /Continuar/ }).click();
   await page.getByRole('button', { name: 'Confirmar cita' }).click();
   await expect(page.getByText(/Cita confirmada/i).first()).toBeVisible();
 
@@ -54,7 +53,7 @@ test('una reserva hecha en la web se ve y se cancela en el móvil, y el panel lo
     await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   ).newPage();
   await phone.goto(MOBILE);
-  await phone.getByText('Entrar', { exact: true }).click();
+  await phone.getByText('Ya tengo cuenta', { exact: true }).click();
   await phone.getByLabel('Correo').fill('paciente@podocare.test');
   await phone.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await phone.getByRole('button', { name: 'Entrar' }).last().click();

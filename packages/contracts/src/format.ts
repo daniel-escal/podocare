@@ -1,3 +1,5 @@
+import type { AvailabilityDay, AvailabilitySlot } from './responses';
+
 /** Formatos en español. Las horas se muestran siempre en la zona de la clínica, no en la del dispositivo. */
 const cache = new Map<string, Intl.DateTimeFormat>();
 function format(iso: string, timeZone: string, options: Intl.DateTimeFormatOptions) {
@@ -49,3 +51,21 @@ export function timeToMinute(time: string) {
 }
 export const fullName = (p: { firstName: string; lastName: string }) =>
   `${p.firstName} ${p.lastName}`;
+
+/** «10:15 de la mañana»: el reloj de 24 horas, sin dejar dudas. */
+export function spokenTime(startsAt: string, timezone: string) {
+  const time = formatTime(startsAt, timezone);
+  return `${time} de la ${time < '14:00' ? 'mañana' : 'tarde'}`;
+}
+
+/** Tres citas en tres días distintos; la segunda, por la tarde si se puede. */
+export function suggestSlots(days: AvailabilityDay[], timezone: string): AvailabilitySlot[] {
+  return days
+    .filter((d) => d.slots.length > 0)
+    .slice(0, 3)
+    .map(
+      (d, i) =>
+        (i === 1 && d.slots.find((s) => formatTime(s.startsAt, timezone) >= '14:00')) ||
+        d.slots[0]!,
+    );
+}

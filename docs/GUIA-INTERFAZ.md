@@ -17,7 +17,7 @@
 
 ## Accesibilidad (WCAG 2.2 AA)
 - Todo con teclado y foco visible; etiqueta en cada campo y error asociado con `aria-describedby`; el estado nunca solo con color.
-- Objetivos táctiles de 44 px en móvil y en el portal. Texto base de 16 px en portal y móvil, 14 px en el panel.
+- Las pantallas de pacientes, en web y en la app, están pensadas para personas mayores: una pregunta por pantalla, texto base de 18 px y botones de 48 px o más. Las del personal son más densas: 16 px en la app y 14 px en el panel.
 
 ## Estados
 Cada consulta tiene carga (esqueleto con la forma final), vacío (qué es y qué hacer) y error (mensaje y «Reintentar»). Cada acción deshabilita su botón mientras se envía. Ante `SLOT_TAKEN` se explica y se recargan los huecos sin perder lo elegido.

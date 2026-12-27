@@ -1,4 +1,4 @@
-import { formatLongDate, formatTime, toLocalDate } from '@podocare/contracts';
+import { formatLongDate, spokenTime, toLocalDate } from '@podocare/contracts';
 import { DateTime } from 'luxon';
 
 /** Cadenas AAAA-MM-DD en la zona de la clínica; el mediodía UTC evita saltos de día al formatear. */
@@ -33,7 +33,7 @@ export const dayRange = (date: string, tz: string) => ({
   to: toInstant(addDays(date, 1), '00:00', tz),
 });
 export const dateTimeLabel = (instant: string, tz: string) =>
-  `${formatLongDate(instant, tz)} a las ${formatTime(instant, tz)}`;
+  `${formatLongDate(instant, tz)} a las ${spokenTime(instant, tz)}`;
 
 /** Rango [from, to] partido en trozos de 42 días, que es el máximo que admite la API. */
 export function availabilityChunks(today: string, maxAdvanceDays: number) {

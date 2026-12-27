@@ -14,7 +14,7 @@ export function AuthShell({
 }) {
   useTitle(title);
   return (
-    <div className="min-h-dvh text-base">
+    <div className="min-h-dvh text-lg">
       <header className="border-b bg-card">
         <div className="mx-auto flex min-h-16 max-w-md items-center px-4">
           <Link to="/" aria-label="PodoCare, inicio" className="inline-flex min-h-11 items-center">

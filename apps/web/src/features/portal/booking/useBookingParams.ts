@@ -1,21 +1,13 @@
 import { useSearchParams } from 'react-router';
 import { isIsoDate } from '../dates';
 
-export const ANY_PROFESSIONAL = 'cualquiera';
-export const STEPS = [
-  'Servicio',
-  'Profesional',
-  'Fecha',
-  'Hora',
-  'Tus datos',
-  'Confirmar',
-] as const;
 const KEYS = {
   service: 'servicio',
+  otherDays: 'otros-dias',
   professional: 'profesional',
   date: 'fecha',
   time: 'hora',
-  step: 'paso',
+  notice: 'aviso',
 } as const;
 type Selection = Partial<Record<keyof typeof KEYS, string | null>>;
 
@@ -26,17 +18,18 @@ export function useBookingParams() {
   const time = params.get(KEYS.time);
   const values = {
     service: params.get(KEYS.service),
+    otherDays: params.has(KEYS.otherDays),
     professional: params.get(KEYS.professional),
     date: isIsoDate(date) ? date : null,
     time: time && !Number.isNaN(Date.parse(time)) ? time : null,
-    step: Number(params.get(KEYS.step)) || null,
+    notice: params.get(KEYS.notice),
     confirmed: params.get('confirmada'),
   };
   function update(changes: Selection, replace = false) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        next.delete(KEYS.step);
+        next.delete(KEYS.notice);
         for (const [key, value] of Object.entries(changes)) {
           const name = KEYS[key as keyof typeof KEYS];
           if (value) next.set(name, value);

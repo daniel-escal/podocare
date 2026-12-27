@@ -36,11 +36,8 @@ export default function PortalLayout() {
   }
   const links = (
     <>
-      <NavLink to="/" end className={navLink}>
-        Inicio
-      </NavLink>
       <NavLink to="/reservar" className={navLink}>
-        Reservar
+        Reservar cita
       </NavLink>
       {isPatient && (
         <NavLink to="/mis-citas" className={navLink}>
@@ -51,7 +48,7 @@ export default function PortalLayout() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col text-base">
+    <div className="flex min-h-dvh flex-col text-lg">
       <a
         href="#contenido"
         className="sr-only rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"

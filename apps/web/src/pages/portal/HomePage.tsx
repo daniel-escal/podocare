@@ -93,7 +93,7 @@ export default function HomePage() {
             Podología en {c.city}
           </h1>
           <p className="mt-5 max-w-md text-lg">
-            Pide cita online: elige servicio, profesional y hora.
+            Pide cita online: di qué necesitas y cuándo quieres venir.
           </p>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
             <Button

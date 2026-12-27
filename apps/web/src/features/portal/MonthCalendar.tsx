@@ -131,7 +131,7 @@ export function MonthCalendar({
         aria-busy={loading}
         onKeyDown={onKeyDown}
       >
-        <div role="row" className="grid grid-cols-7 text-center text-sm text-muted-foreground">
+        <div role="row" className="grid grid-cols-7 text-center text-base text-muted-foreground">
           {WEEKDAYS.map(([short, long]) => (
             <span key={long} role="columnheader" aria-label={long} className="py-2">
               {short}
@@ -184,7 +184,9 @@ export function MonthCalendar({
           </div>
         ))}
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Los días con punto tienen huecos libres.</p>
+      <p className="mt-2 text-base text-muted-foreground">
+        Toca un día con punto: son los que tienen horas libres.
+      </p>
     </div>
   );
 }

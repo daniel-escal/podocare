@@ -14,7 +14,7 @@ El problema de fondo es sencillo de contar y difícil de hacer bien: que dos per
 
 | Paciente (web y móvil) | Profesional (móvil y web) | Recepción y administración (web) |
 |---|---|---|
-| Reserva en pocos pasos, con profesional concreto o el primero disponible | Agenda del día y de la semana | Agenda del equipo, altas y cambios de cita |
+| Reserva en tres pasos, con tres citas propuestas, y crea la cuenta en el último | Agenda del día y de la semana | Agenda del equipo, altas y cambios de cita |
 | Cambia o cancela dentro del plazo de la clínica | Marca citas como completadas o no asistidas | Pacientes, cobros en clínica y devoluciones |
 | Recibe avisos y recordatorios | Bloquea horas, si tiene permiso | Servicios, equipo, horarios, cierres y normas de reserva |
 | Descarga sus datos y borra su cuenta | Ve solo a sus pacientes | Indicadores y registro de actividad |
@@ -121,8 +121,8 @@ npm run test:e2e     # necesita API, web (5180), móvil web (8081) y Chrome
 | API: cálculo de huecos y reglas | 18 |
 | API contra PostgreSQL real: reservas, concurrencia y permisos | 50 |
 | Cliente de la API | 3 |
-| Web | 64 |
-| Móvil | 8 |
+| Web | 67 |
+| Móvil | 12 |
 | Navegador, de extremo a extremo | 2 |
 
 ## Despliegue

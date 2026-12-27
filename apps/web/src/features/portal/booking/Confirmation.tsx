@@ -1,5 +1,5 @@
 import type { PublicClinic } from '@podocare/contracts';
-import { formatLongDate, formatPrice, formatTime, fullName } from '@podocare/contracts';
+import { formatLongDate, formatPrice, fullName, spokenTime } from '@podocare/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarPlus, CircleCheck } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -26,7 +26,7 @@ export function Confirmation({ id, clinic }: { id: string; clinic: PublicClinic 
   if (!appointment.data) return <ListSkeleton />;
   const a = appointment.data;
   return (
-    <div className="max-w-xl">
+    <div className="mx-auto max-w-xl">
       <CircleCheck className="mb-3 size-10 text-accent-foreground" aria-hidden />
       <h1
         ref={heading}
@@ -36,7 +36,7 @@ export function Confirmation({ id, clinic }: { id: string; clinic: PublicClinic 
         {a.status === 'CONFIRMED' ? 'Cita confirmada' : 'Detalles de la cita'}
       </h1>
       <p className="mt-4 text-2xl font-medium tabular-nums">
-        {formatLongDate(a.startsAt, clinic.timezone)}, {formatTime(a.startsAt, clinic.timezone)}
+        {formatLongDate(a.startsAt, clinic.timezone)}, {spokenTime(a.startsAt, clinic.timezone)}
       </p>
       <p className="mt-2">
         {a.service.name} con {fullName(a.professional)}
