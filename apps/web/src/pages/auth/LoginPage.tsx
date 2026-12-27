@@ -3,6 +3,7 @@ import { loginSchema, type LoginInput } from '@podocare/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation } from 'react-router';
+import { isDemo } from '@/components/DemoBanner';
 import { Field, Notice, SubmitButton, textLink } from '@/features/portal/ui';
 import { api } from '@/lib/api';
 import { errorMessage, useSession } from '@/lib/session';
@@ -44,11 +45,13 @@ export default function LoginPage() {
           Entrar
         </SubmitButton>
       </form>
-      <p className="mt-4">
-        <Link to="/recuperar" className={textLink}>
-          He olvidado mi contraseña
-        </Link>
-      </p>
+      {!isDemo && (
+        <p className="mt-4">
+          <Link to="/recuperar" className={textLink}>
+            He olvidado mi contraseña
+          </Link>
+        </p>
+      )}
       <p>
         ¿No tienes cuenta?{' '}
         <Link to="/registro" state={state} className={textLink}>

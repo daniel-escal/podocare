@@ -1,6 +1,7 @@
 /* Datos de demostración. Todas las personas, correos y teléfonos son inventados. */
 import { config as loadEnv } from 'dotenv';
 import { hash } from '@node-rs/argon2';
+import { randomBytes } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   PrismaClient,
@@ -18,6 +19,8 @@ const prisma = new PrismaClient({
 });
 
 export const DEMO_PASSWORD = 'PodoCare-demo-2026';
+/** En la demo pública nadie entra con las cuentas de ejemplo: verían lo que escriben otras visitas. */
+const isPublicDemo = process.env.DEMO_MODE === 'true';
 const DAY = 86_400_000;
 let state = 20261;
 const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
@@ -77,7 +80,9 @@ async function main() {
     },
   });
   const clinicId = clinic.id;
-  const passwordHash = await hash(DEMO_PASSWORD);
+  const passwordHash = await hash(
+    isPublicDemo ? randomBytes(32).toString('base64url') : DEMO_PASSWORD,
+  );
   const staff = { clinicId, passwordHash };
   await prisma.user.create({
     data: {
@@ -413,7 +418,7 @@ async function main() {
     },
   });
   console.log(
-    `Listo: ${appointments.length} citas, ${others.length + 1} pacientes. Contraseña de las cuentas de demostración: ${DEMO_PASSWORD}`,
+    `Listo: ${appointments.length} citas, ${others.length + 1} pacientes.${isPublicDemo ? '' : ` Contraseña de las cuentas de demostración: ${DEMO_PASSWORD}`}`,
   );
 }
 

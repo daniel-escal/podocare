@@ -132,6 +132,22 @@ npm run test:e2e     # necesita API, web (5180), móvil web (8081) y Chrome
 3. Pon HTTPS delante y define `JWT_SECRET`, `DATABASE_URL`, `WEB_ORIGINS`, `WEB_URL`, `TRUST_PROXY` y el SMTP. No copies `COOKIE_SECURE=false`, que es solo para la demostración local.
 4. Para el móvil, compila con EAS indicando `EXPO_PUBLIC_API_URL` (termina en `/api/v1`). Los avisos push necesitan un `projectId` de Expo y `PUSH_PROVIDER=expo`.
 
+### Demo pública
+
+El `Dockerfile` de la raíz junta la web y la API en un contenedor, con `DEMO_MODE` activado: las cuentas del personal quedan cerradas, no se envía ningún correo y los datos se borran y se crean de nuevo a diario (o al despertar, si el servicio dormía). **No lo uses con datos reales.**
+
+En Railway, crea un servicio desde este repositorio junto a un PostgreSQL y define:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | `postgresql://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/podocare` |
+| `JWT_SECRET` | `openssl rand -base64 48` |
+| `WEB_ORIGINS` y `WEB_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
+| `TRUST_PROXY` | `1` |
+| `CLIENT_IP_HEADER` | `x-real-ip` |
+
+El puerto es el 4000 y la comprobación de estado, `/api/v1/health`. La base `podocare` se crea sola en el primer arranque, así puede compartir servidor con otro proyecto.
+
 ## Estado y límites
 
 - Los paquetes de la app para Android e iOS se generan sin errores, pero **la app no se ha probado aún en un teléfono ni en un emulador**. Falta comprobar ahí el almacén seguro, los avisos push y el teclado.

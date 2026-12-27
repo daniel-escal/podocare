@@ -3,10 +3,11 @@ import { registerSchema, type RegisterInput } from '@podocare/contracts';
 import type { ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'react-router';
+import { isDemo } from '@/components/DemoBanner';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { spanishErrors } from './form';
-import { Field, SubmitButton, textLink } from './ui';
+import { Field, Notice, SubmitButton, textLink } from './ui';
 
 /** Alta de paciente. La usan «Crear cuenta» y el último paso de la reserva. */
 export function RegisterForm({
@@ -39,6 +40,12 @@ export function RegisterForm({
   });
   return (
     <form noValidate className="space-y-4" onSubmit={handleSubmit((data) => onSubmit(data))}>
+      {isDemo && (
+        <Notice tone="warning">
+          Es una demostración. Invéntate los datos: no pongas tu correo, tu teléfono ni una
+          contraseña que uses.
+        </Notice>
+      )}
       <Field
         label="Nombre"
         autoComplete="given-name"

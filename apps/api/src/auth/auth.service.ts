@@ -108,6 +108,8 @@ export class AuthService {
 
   /** Responde igual exista o no la cuenta. El enlace no se guarda: solo su hash. */
   async forgotPassword(email: string) {
+    // La demo no tiene correo, y el proveedor simulado dejaría el enlace en el registro.
+    if (config.demoMode) return;
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user?.isActive) return;
     const token = newToken();

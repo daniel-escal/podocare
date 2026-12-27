@@ -25,7 +25,8 @@ export class DispatcherService {
 
   @Interval(10_000)
   async tick() {
-    if (this.running || config.NODE_ENV === 'test') return;
+    // La demo no envía nada, y sin estas consultas el servicio puede dormirse cuando no hay visitas.
+    if (this.running || config.NODE_ENV === 'test' || config.demoMode) return;
     this.running = true;
     try {
       while ((await this.dispatchBatch()) === BATCH);

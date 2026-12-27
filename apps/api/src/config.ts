@@ -18,11 +18,18 @@ const schema = z.object({
   SMTP_URL: z.string().default('smtp://localhost:1025'),
   EMAIL_FROM: z.string().default('PodoCare <citas@podocare.test>'),
   PUSH_PROVIDER: z.enum(['mock', 'expo']).default('mock'),
+  /** Demo pública: borra y vuelve a crear los datos a diario. Nunca en una clínica real. */
+  DEMO_MODE: z.enum(['true', 'false']).default('false'),
+  /** Carpeta de la web compilada, cuando un solo proceso sirve la web y la API. */
+  WEB_ROOT: z.string().optional(),
+  /** Cabecera con la IP del visitante, si la plataforma no usa X-Forwarded-For. */
+  CLIENT_IP_HEADER: z.string().toLowerCase().optional(),
 });
 
 const env = schema.parse(process.env);
 export const config = {
   ...env,
+  demoMode: env.DEMO_MODE === 'true',
   cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production',
 };
 export const ACCESS_TOKEN_SECONDS = 15 * 60;

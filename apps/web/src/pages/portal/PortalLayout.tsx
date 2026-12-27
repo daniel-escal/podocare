@@ -1,6 +1,7 @@
 import { LogOut, UserRound } from 'lucide-react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { Brand } from '@/components/Brand';
+import { DemoBanner } from '@/components/DemoBanner';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -57,6 +58,7 @@ export default function PortalLayout() {
       >
         Saltar al contenido
       </a>
+      <DemoBanner />
       <header>
         <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-2 px-4">
           <Link to="/" aria-label="PodoCare, inicio" className="inline-flex min-h-11 items-center">

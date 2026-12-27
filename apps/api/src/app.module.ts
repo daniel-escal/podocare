@@ -17,6 +17,7 @@ import { AccessGuard, Public } from './common/access';
 import { ErrorFilter } from './common/errors';
 import { PrismaService } from './common/prisma.service';
 import { ACCESS_TOKEN_SECONDS, config } from './config';
+import { DemoService } from './demo.service';
 import { DispatcherService } from './notifications/dispatcher.service';
 import { NotificationsController } from './notifications/notifications.controller';
 import { NotificationsService } from './notifications/notifications.service';
@@ -79,6 +80,7 @@ class HealthController {
     StaffService,
     NotificationsService,
     DispatcherService,
+    DemoService,
     StatsService,
     ...notificationProviders,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
