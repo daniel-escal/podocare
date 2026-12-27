@@ -6,6 +6,8 @@ Reserva de citas y gestión para una clínica de podología: **web para paciente
 
 El problema de fondo es sencillo de contar y difícil de hacer bien: que dos personas no puedan quedarse con la misma hora. PodoCare lo resuelve en la base de datos, no solo en la pantalla.
 
+**[Pruébala en línea](https://podocare-production.up.railway.app)**: reserva una cita con datos inventados. Si nadie la ha usado hace un rato, tarda unos segundos en abrirse. El panel no está abierto en la demo; está en las capturas.
+
 ![Panel: agenda semanal](docs/capturas/panel-agenda.png)
 
 > Proyecto de portafolio. La clínica, las personas y los datos son ficticios.
@@ -99,7 +101,7 @@ Web en http://localhost:8080 y correos de prueba en http://localhost:8025.
 
 ### Cuentas de demostración
 
-Contraseña de todas: `PodoCare-demo-2026`. Solo existen en los datos de ejemplo.
+Contraseña de todas: `PodoCare-demo-2026`. Solo existen en los datos de ejemplo de tu ordenador; en la demo en línea no funcionan.
 
 | Cuenta | Rol |
 |---|---|
